@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baryte: a 30.5B model on one 22 GB card · Paco Sun</title>
-<meta name="description" content="Baryte is an LLM engine in progress, built from scratch in C++20 and CUDA to run Qwen3-30B-A3B, a 30.5-billion-parameter mixture-of-experts model, on one 22 GB graphics card.">
+<title>Baryte: a 4-bit 30.5B model on one 22 GB card · Paco Sun</title>
+<meta name="description" content="Baryte is an LLM engine in progress, built from scratch in C++20 and CUDA to run a 4-bit version of Qwen3-30B-A3B, a 30.5-billion-parameter mixture-of-experts model, on one 22 GB graphics card.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Baryte: a 30.5B model on one 22 GB card">
+<meta property="og:title" content="Baryte: a 4-bit 30.5B model on one 22 GB card">
 <meta property="og:description" content="An LLM engine in progress, built from scratch in C++20 and CUDA. Step through the problem it solves, and see what is built and what is planned.">
 <meta property="og:url" content="https://bayareahomelander.github.io/baryte/">
 <link rel="canonical" href="https://bayareahomelander.github.io/baryte/">
@@ -54,8 +54,8 @@
       </div>
       <div class="c">
         <h1 id="top">Baryte</h1>
-        <p class="standfirst">An engine, being built from scratch, to run a 30.5-billion-parameter language model on one 22 GB graphics card.</p>
-        <p>At full size that model, Qwen3-30B-A3B, takes about 61 GB. Baryte is written in C++ and CUDA, NVIDIA’s language for programming GPUs, and runs without PyTorch, the usual AI library. Today it runs single layers of small test models correctly. Writing text comes next, then speed.</p>
+        <p class="standfirst">An engine, being built from scratch, to run a 4-bit version of a 30.5-billion-parameter language model on one 22 GB graphics card.</p>
+        <p>That model, Qwen3-30B-A3B, takes about 61 GB at its full 16 bits per parameter, and should take about 17 GB at 4 bits. Baryte is written in C++ and CUDA, NVIDIA’s language for programming GPUs, and runs without PyTorch, the usual AI library. Today it runs single layers of small test models correctly. Writing text comes next, then speed.</p>
         <p class="facts"><span>C++20, CUDA</span><span>In progress: 7 of 26 milestones</span><span>Code not public yet</span></p>
       </div>
     </section>
@@ -192,7 +192,7 @@
               <li><span>4-bit kernel for small batches</span></li>
               <li><span>4-bit kernel for large batches</span></li>
               <li><span>Faster version for newer GPUs (Ada)</span></li>
-              <li><span>Qwen3-30B-A3B running in 22 GB</span></li>
+              <li><span>4-bit Qwen3-30B-A3B running in 22 GB</span></li>
             </ul>
             <p class="small">Target: use at least 80% of the RTX 2080 Ti’s memory speed, which is 616 GB/s.</p>
           </div>
