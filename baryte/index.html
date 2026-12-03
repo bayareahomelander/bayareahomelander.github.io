@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baryte: a 30.5B model on one 22 GB card · Paco Sun</title>
+<meta name="description" content="Baryte is an LLM engine in progress, built from scratch in C++20 and CUDA to run Qwen3-30B-A3B, a 30.5-billion-parameter mixture-of-experts model, on one 22 GB graphics card.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Baryte: a 30.5B model on one 22 GB card">
+<meta property="og:description" content="An LLM engine in progress, built from scratch in C++20 and CUDA. Step through the problem it solves, and see what is built and what is planned.">
+<meta property="og:url" content="https://bayareahomelander.github.io/baryte/">
+<link rel="canonical" href="https://bayareahomelander.github.io/baryte/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="baryte.css">
+<script>
+(function () {
+  try { var t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+})();
+</script>
+<script src="../assets/site.js" defer></script>
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="tick" viewBox="0 0 24 18"><path d="M2.5 9.8c2 1.3 3.6 3 5 5.4C10.4 9.6 15 4.7 21.5 2.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="slug">
+    <div>
+      <p class="name"><a href="../">Paco Sun</a></p>
+      <span class="role">Machine learning engineer, LLM inference<span class="sep" aria-hidden="true"> · </span>Vancouver</span>
+    </div>
+    <nav aria-label="Contact and profiles">
+      <a href="mailto:sunweichenp@gmail.com">sunweichenp@gmail.com</a>
+      <a href="https://github.com/bayareahomelander">GitHub</a>
+      <a href="https://www.linkedin.com/in/weichensun/">LinkedIn</a>
+      <a href="https://medium.com/@pacosun">Medium</a>
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.25a7.75 7.75 0 0 0 0 15.5z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="row title keyed" aria-labelledby="top">
+      <div class="m">
+        <p class="note">
+          <svg class="mark" aria-hidden="true"><use href="#tick"/></svg>
+          On this page, ink means built and checked. <span class="plan">Pencil</span> means planned.
+        </p>
+      </div>
+      <div class="c">
+        <h1 id="top">Baryte</h1>
+        <p class="standfirst">An engine, being built from scratch, to run a 30.5-billion-parameter language model on one 22 GB graphics card.</p>
+        <p>At full size that model, Qwen3-30B-A3B, takes about 61 GB. Baryte is written in C++ and CUDA, NVIDIA’s language for programming GPUs, and runs without PyTorch, the usual AI library. Today it runs single layers of small test models correctly. Writing text comes next, then speed.</p>
+        <p class="facts"><span>C++20, CUDA</span><span>In progress: 7 of 26 milestones</span><span>Code not public yet</span></p>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="demo">
+      <div class="m"><h2 id="demo">Uneven piles</h2></div>
+      <div class="c">
+        <div class="prose">
+          <p>Some large models are split into many small networks called experts, a design known as mixture of experts, or MoE. Each token, a word or part of one, uses only a few of them. In Qwen3-30B-A3B it uses 8 of the 128 experts in each layer, so only about a tenth of the model works on any one token.</p>
+          <p>The catch is that experts are never equally popular. A few get tall piles of tokens, many get one or two, and some get none. GPUs are fast when they do a lot of the same thing at once, so small, uneven piles waste them. Here are three ways to work through the piles.</p>
+        </div>
+
+        <div class="demo baryte-demo" data-baryte>
+          <div class="prompt">
+            <p>One layer with 64 experts, as in OLMoE-1B-7B. 16 tokens arrive, and each picks 8 experts.</p>
+            <label class="switch"><input type="checkbox" data-sort checked> <span>Sort the queue, tallest pile first</span></label>
+          </div>
+
+          <div class="stage" data-stage role="img" aria-label="Piles of tokens waiting for 64 experts">
+            <div class="piles" data-piles></div>
+            <div class="workers" data-workers></div>
+          </div>
+
+          <div class="legend" aria-hidden="true">
+            <span><i class="key sq"></i>one token waiting for one expert</span>
+            <span><i class="key empty"></i>an empty slot</span>
+            <span><i class="key call"></i>one GPU call</span>
+            <span><i class="key best"></i>the earliest possible finish</span>
+          </div>
+
+          <p class="status" data-status aria-live="polite"></p>
+
+          <table class="chart ways">
+            <caption class="visually-hidden">The three ways compared on the same 128 squares</caption>
+            <thead><tr><th scope="col">Three ways to run these piles</th><th scope="col" class="num">GPU calls</th><th scope="col" class="num">Slots run</th><th scope="col" class="num">Empty</th></tr></thead>
+            <tbody>
+              <tr data-way="calls"><th scope="row">One expert at a time <span class="small">Baryte today</span></th><td class="num">288</td><td class="num">128</td><td class="num">0</td></tr>
+              <tr data-way="pad"><th scope="row">Pad to the tallest pile <span class="small">the simple batch</span></th><td class="num">6</td><td class="num">576</td><td class="num">448</td></tr>
+              <tr data-way="queue"><th scope="row">Work queue <span class="small">Baryte’s plan</span></th><td class="num plan">3</td><td class="num plan">128</td><td class="num plan">0</td></tr>
+            </tbody>
+          </table>
+
+          <div class="demo-controls">
+            <button class="btn quiet" type="button" data-back>Back</button>
+            <button class="btn" type="button" data-next>Next step</button>
+            <button class="btn quiet" type="button" data-play>Play</button>
+            <button class="textbtn" type="button" data-reset>Start over</button>
+            <span class="count" data-step></span>
+          </div>
+        </div>
+
+        <p class="small demo-note">An illustration, not a speed measurement. Which token picks which expert is made up, and every square is assumed to take the same time. Calls are counted after the router has chosen: six per busy expert in Baryte’s code today, three in its design for the queue, which isn’t built yet. The real queue will also cut tall piles into smaller pieces.</p>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="fit">
+      <div class="m"><h2 id="fit">Making it fit</h2></div>
+      <div class="c">
+        <div class="prose">
+          <p>A model’s parameters have to fit in the GPU’s memory. At 16 bits each, 30.5 billion of them take about 61 GB. Baryte’s plan is to store each one in 4 bits, and expand it back to 16 only at the moment it is used.</p>
+        </div>
+        <table class="chart">
+          <caption>Memory for the parameters of Qwen3-30B-A3B. Worked out from the model’s size, not measured.</caption>
+          <thead><tr><th scope="col">Stored as</th><th scope="col" class="num">Memory</th><th scope="col" class="barcell"><span class="visually-hidden">Bar</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">16 bits each</th><td class="num">61 GB</td><td class="barcell"><div class="bar" style="--v:92.4%;--base:33.3%"><i></i></div></td></tr>
+            <tr><th scope="row">4 bits each <span class="small">planned</span></th><td class="num plan">16.7–18.1 GB</td><td class="barcell"><div class="bar drawn" style="--v:27.4%;--base:33.3%"><i></i></div></td></tr>
+          </tbody>
+        </table>
+        <p class="axis-note">The 22 GB card: an RTX 2080 Ti modified to hold twice its usual memory. Bars run from 0 to 66 GB.</p>
+        <div class="prose after-chart">
+          <p>The 4 to 5 GB left over holds the KV cache, which is the model’s memory of each conversation so far. Storing that in 8 or 4 bits as well should hold two to four times as much: a target of about 95,000 to 190,000 tokens, shared by everyone using the model.</p>
+          <p>Rounding numbers to 4 bits can make the answers slightly worse, so measuring how much worse is part of the plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="today">
+      <div class="m"><h2 id="today">What works today</h2></div>
+      <div class="c">
+        <ul class="checks">
+          <li><svg class="t" aria-hidden="true"><use href="#tick"/></svg><h3>It runs a whole layer correctly</h3>
+            <p>Attention, the KV cache, the router and the experts all run in C++ and CUDA. The output matches Hugging Face Transformers, the standard version, with a cosine similarity of at least 0.99999927, where 1 is a perfect match.</p></li>
+          <li><svg class="t" aria-hidden="true"><use href="#tick"/></svg><h3>It loads model files exactly</h3>
+            <p>All 117 tensors (blocks of numbers) in its test model match Python’s loader byte for byte, whether the model is one file or split in two.</p></li>
+          <li><svg class="t" aria-hidden="true"><use href="#tick"/></svg><h3>One engine runs two model families</h3>
+            <p>OLMoE and Qwen3-MoE differ in how they do attention, normalization and routing. The same code runs both.</p></li>
+          <li><svg class="t" aria-hidden="true"><use href="#tick"/></svg><h3>459 automated tests pass, none fail</h3>
+            <p>40 in C++ and 419 in Python. Another 16 are skipped on purpose. The code compiles with no warnings for two generations of NVIDIA GPU, Turing and Ada.</p></li>
+          <li><svg class="t" aria-hidden="true"><use href="#tick"/></svg><h3>The stopwatch is checked first</h3>
+            <p>Benchmarks clear the GPU’s cache before every run, so leftover data can’t flatter the result. As a first check, a simple memory copy reached 113.43 GB/s on an RTX 4050 laptop, 97.75% of NVIDIA’s built-in copy.</p></li>
+        </ul>
+
+        <h3 class="subhead">What doesn’t yet</h3>
+        <ul class="checks todo">
+          <li><span class="t" aria-hidden="true"></span><h3>It doesn’t write text</h3>
+            <p>That is the next milestone.</p></li>
+          <li><span class="t" aria-hidden="true"></span><h3>It hasn’t run the real models</h3>
+            <p>The layer checks use small stand-ins with the same design: two layers, 16 experts and random weights.</p></li>
+          <li><span class="t" aria-hidden="true"></span><h3>It isn’t fast</h3>
+            <p>It uses NVIDIA’s cuBLAS library for the heavy math and starts each expert separately. Baryte’s own fast GPU programs, called kernels, come in phases 2 and 3.</p></li>
+        </ul>
+        <p class="small demo-note">Numbers come from Baryte’s commit log, where each milestone is one commit. The repository isn’t public yet, so they can’t be checked from outside for now.</p>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="roadmap">
+      <div class="m"><h2 id="roadmap">Roadmap</h2></div>
+      <div class="c">
+        <div class="phases">
+          <div class="phase">
+            <h3>Groundwork <span class="tallynum">3 of 3</span></h3>
+            <ul class="stones">
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Build system and GPU check<span class="visually-hidden">, done</span></li>
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Test models and answer checker<span class="visually-hidden">, done</span></li>
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Benchmark and profiling tools<span class="visually-hidden">, done</span></li>
+            </ul>
+          </div>
+          <div class="phase">
+            <h3>1. A correct baseline <span class="tallynum">4 of 5</span></h3>
+            <ul class="stones">
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Model file loader<span class="visually-hidden">, done</span></li>
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Basic GPU operations<span class="visually-hidden">, done</span></li>
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Attention and KV cache<span class="visually-hidden">, done</span></li>
+              <li class="done"><svg class="t" aria-hidden="true"><use href="#tick"/></svg>Mixture-of-experts layer<span class="visually-hidden">, done</span></li>
+              <li><span>Full text generation</span> <em>next</em></li>
+            </ul>
+            <p class="small">Done when its text matches Hugging Face token for token on the full OLMoE-1B-7B.</p>
+          </div>
+          <div class="phase">
+            <h3>2. 4-bit weights <span class="tallynum">0 of 5</span></h3>
+            <ul class="stones">
+              <li><span>Converter for 4-bit models (AWQ, GPTQ)</span></li>
+              <li><span>4-bit kernel for small batches</span></li>
+              <li><span>4-bit kernel for large batches</span></li>
+              <li><span>Faster version for newer GPUs (Ada)</span></li>
+              <li><span>Qwen3-30B-A3B running in 22 GB</span></li>
+            </ul>
+            <p class="small">Target: use at least 80% of the RTX 2080 Ti’s memory speed, which is 616 GB/s.</p>
+          </div>
+          <div class="phase">
+            <h3>3. The work queue <span class="tallynum">0 of 5</span></h3>
+            <ul class="stones">
+              <li><span>Router that also counts the piles</span></li>
+              <li><span>Planner that builds the queue on the GPU</span></li>
+              <li><span>First half of the expert math (gate, up)</span></li>
+              <li><span>Second half of the expert math (down)</span></li>
+              <li><span>Comparison with PyTorch, vLLM and llama.cpp</span></li>
+            </ul>
+            <p class="small">Target: the CPU never holds up the GPU, and each idea’s speedup is measured on its own.</p>
+          </div>
+          <div class="phase">
+            <h3>4. Longer memory <span class="tallynum">0 of 4</span></h3>
+            <ul class="stones">
+              <li><span>KV cache in pages</span></li>
+              <li><span>Small operations merged</span></li>
+              <li><span>Attention for long inputs</span></li>
+              <li><span>8-bit and 4-bit KV cache</span></li>
+            </ul>
+            <p class="small">Target: inputs up to 32,000 tokens, using over 80% of the memory speed.</p>
+          </div>
+          <div class="phase">
+            <h3>5. Serving many people <span class="tallynum">0 of 4</span></h3>
+            <ul class="stones">
+              <li><span>Batching that requests can join any time</span></li>
+              <li><span>Reuse of shared prompt beginnings</span></li>
+              <li><span>Token loop recorded as CUDA graphs</span></li>
+              <li><span>Web server and final benchmarks</span></li>
+            </ul>
+            <p class="small">Target: compare with vLLM, SGLang and llama.cpp on the same card, and report where they win.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="row" aria-labelledby="how">
+      <div class="m"><h2 id="how">How it’s built</h2></div>
+      <div class="c prose">
+        <h3>Correct first, then fast</h3>
+        <p>Phase 1 doesn’t try to be fast. It exists to be right, so that every faster kernel can be compared against it. A milestone has to pass its check before it becomes a commit, and the next one starts only after that.</p>
+        <h3>Two parts, kept apart</h3>
+        <p>The kernels are one library. The engine that loads models, and will later answer people’s requests, is another. Neither needs PyTorch. A thin bridge lets PyTorch call the kernels, so that the two can be compared.</p>
+        <h3>The GPU shouldn’t wait for the CPU</h3>
+        <p>Today, once the router has picked the experts, the GPU stops. The CPU reads the picks, sorts the tokens by expert, and starts each expert. This happens in every layer, every time the model runs. In phase 3 the GPU will do all of that itself. With no stops, the loop that writes each token can be recorded once, as what NVIDIA calls CUDA graphs, and replayed, even though the piles change each time.</p>
+        <h3>Built with coding agents</h3>
+        <p>Baryte is developed with Claude Opus 5.5 in Claude Code, and with Gemini 4 Neon and Gemini 4 Hydrogen in Antigravity. The repository holds their rules: work on one milestone at a time, say which files each helper agent may change, and check its changes before committing. The agents’ code has to pass the same tests as any other.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <a href="../">Paco Sun</a>
+    <span>© 2026 Paco Sun</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -8,35 +8,6 @@
 .onyx-demo .prompt p { max-width: 54ch; }
 .onyx-demo .prompt .small { display: block; margin-bottom: 0.125rem; }
 
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.9375rem;
-  cursor: pointer;
-}
-.switch input {
-  appearance: none;
-  margin: 0;
-  width: 1.125rem; height: 1.125rem;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  flex: none;
-}
-.switch input::after {
-  content: "";
-  width: 0.6rem; height: 0.32rem;
-  border-left: 2px solid var(--paper);
-  border-bottom: 2px solid var(--paper);
-  transform: translateY(-0.07rem) rotate(-45deg);
-  opacity: 0;
-}
-.switch input:checked { background: var(--ink); }
-.switch input:checked::after { opacity: 1; }
-
 .lanes { margin-top: 1.75rem; }
 .lane + .lane { margin-top: 1.5rem; }
 .lane-head {

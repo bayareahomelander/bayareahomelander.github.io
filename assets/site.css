@@ -264,6 +264,13 @@ ul, ol { padding: 0; }
 .arrow { display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.3em; vertical-align: -0.02em; transition: transform 0.2s var(--ease); }
 a:hover .arrow { transform: translateX(2px); }
 
+/* Milestone tally: ink strokes are done, pencil strokes are planned */
+.tally { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; font-size: 0.9375rem; }
+.ticks { display: inline-flex; gap: 4px; }
+.ticks i { height: 0.9375rem; border-left: 2px dotted var(--pencil); }
+.ticks i.done { border-left: 2px solid var(--ink); }
+.ticks i.phase { margin-left: 5px; }
+
 .contact {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -316,6 +323,35 @@ a:hover .arrow { transform: translateX(2px); }
   text-underline-offset: 0.24em;
 }
 .textbtn:hover { text-decoration-color: var(--blue); }
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.switch input {
+  appearance: none;
+  margin: 0;
+  width: 1.125rem; height: 1.125rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.switch input::after {
+  content: "";
+  width: 0.6rem; height: 0.32rem;
+  border-left: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: translateY(-0.07rem) rotate(-45deg);
+  opacity: 0;
+}
+.switch input:checked { background: var(--ink); }
+.switch input:checked::after { opacity: 1; }
 
 /* ---------- Project pages ---------- */
 .title > .c { padding-top: clamp(3.5rem, 10vh, 6.5rem); padding-bottom: 3rem; }
@@ -419,6 +455,7 @@ code, .code {
   margin-top: 1.25rem;
   max-width: 64ch;
 }
+.demo-note { margin-top: 1rem; max-width: 66ch; }
 .legend {
   display: flex;
   flex-wrap: wrap;
