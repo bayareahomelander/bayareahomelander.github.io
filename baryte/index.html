@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baryte: a 4-bit 30.5B model on one 22 GB card · Paco Sun</title>
-<meta name="description" content="Baryte is an LLM engine in progress, built from scratch in C++20 and CUDA to run a 4-bit version of Qwen3-30B-A3B, a 30.5-billion-parameter mixture-of-experts model, on one 22 GB graphics card.">
+<title>Baryte: mixture-of-experts LLM engine · Paco Sun</title>
+<meta name="description" content="Baryte is an LLM engine in progress, built from scratch in C++20 and CUDA to run mixture-of-experts models quickly for many people at once, on one graphics card.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Baryte: a 4-bit 30.5B model on one 22 GB card">
+<meta property="og:title" content="Baryte: mixture-of-experts LLM engine">
 <meta property="og:description" content="An LLM engine in progress, built from scratch in C++20 and CUDA. Step through the problem it solves, and see what is built and what is planned.">
 <meta property="og:url" content="https://bayareahomelander.github.io/baryte/">
 <link rel="canonical" href="https://bayareahomelander.github.io/baryte/">
@@ -54,8 +54,8 @@
       </div>
       <div class="c">
         <h1 id="top">Baryte</h1>
-        <p class="standfirst">An engine, being built from scratch, to run a 4-bit version of a 30.5-billion-parameter language model on one 22 GB graphics card.</p>
-        <p>That model, Qwen3-30B-A3B, takes about 61 GB at its full 16 bits per parameter, and should take about 17 GB at 4 bits. Baryte is written in C++ and CUDA, NVIDIA’s language for programming GPUs, and runs without PyTorch, the usual AI library. Today it runs single layers of small test models correctly. Writing text comes next, then speed.</p>
+        <p class="standfirst">An engine, being built from scratch, to run mixture-of-experts language models quickly for many people at once, on one graphics card.</p>
+        <p>The main target is a 4-bit version of Qwen3-30B-A3B, a model with 30.5 billion parameters, on a 22 GB RTX 2080 Ti. Other engines can already fit it on a card that size. Baryte’s aim is to run it faster when many requests arrive at once. Baryte is written in C++ and CUDA, NVIDIA’s language for programming GPUs, and runs without PyTorch, the usual AI library. Today it runs single layers of small test models correctly. Writing text comes next, then speed.</p>
         <p class="facts"><span>C++20, CUDA</span><span>In progress: 7 of 26 milestones</span><span>Code not public yet</span></p>
       </div>
     </section>
@@ -112,22 +112,22 @@
     </section>
 
     <section class="row" aria-labelledby="fit">
-      <div class="m"><h2 id="fit">Making it fit</h2></div>
+      <div class="m"><h2 id="fit">Memory</h2></div>
       <div class="c">
         <div class="prose">
-          <p>A model’s parameters have to fit in the GPU’s memory. At 16 bits each, 30.5 billion of them take about 61 GB. Baryte’s plan is to store each one in 4 bits, and expand it back to 16 only at the moment it is used.</p>
+          <p>A model’s parameters have to fit in the GPU’s memory. At 16 bits each, 30.5 billion of them take about 61 GB. Baryte’s plan is to store each one in 4 bits, and expand it back to 16 only at the moment it is used. Other engines, such as llama.cpp, store models in 4 bits too, so fitting the model is the starting point, not the goal.</p>
         </div>
         <table class="chart">
           <caption>Memory for the parameters of Qwen3-30B-A3B. Worked out from the model’s size, not measured.</caption>
           <thead><tr><th scope="col">Stored as</th><th scope="col" class="num">Memory</th><th scope="col" class="barcell"><span class="visually-hidden">Bar</span></th></tr></thead>
           <tbody>
-            <tr><th scope="row">16 bits each</th><td class="num">61 GB</td><td class="barcell"><div class="bar" style="--v:92.4%;--base:33.3%"><i></i></div></td></tr>
-            <tr><th scope="row">4 bits each <span class="small">planned</span></th><td class="num plan">16.7–18.1 GB</td><td class="barcell"><div class="bar drawn" style="--v:27.4%;--base:33.3%"><i></i></div></td></tr>
+            <tr><th scope="row">16 bits each</th><td class="num">61 GB</td><td class="barcell"><div class="bar" style="--v:92.4%;--base:35.8%"><i></i></div></td></tr>
+            <tr><th scope="row">4 bits each <span class="small">planned</span></th><td class="num plan">16.7–18.1 GB</td><td class="barcell"><div class="bar drawn" style="--v:27.4%;--base:35.8%"><i></i></div></td></tr>
           </tbody>
         </table>
-        <p class="axis-note">The 22 GB card: an RTX 2080 Ti modified to hold twice its usual memory. Bars run from 0 to 66 GB.</p>
+        <p class="axis-note">The card: an RTX 2080 Ti modified to hold 22 GiB, about 23.6 GB, which is twice its usual memory. Bars run from 0 to 66 GB.</p>
         <div class="prose after-chart">
-          <p>The 4 to 5 GB left over holds the KV cache, which is the model’s memory of each conversation so far. Storing that in 8 or 4 bits as well should hold two to four times as much: a target of about 95,000 to 190,000 tokens, shared by everyone using the model.</p>
+          <p>That leaves about 5.5 to 7 GB. Part of it is working space for the engine. The rest holds the KV cache, which is the model’s memory of each conversation so far. Storing that in 8 or 4 bits as well should hold two to four times as much: a target of about 95,000 to 190,000 tokens, shared by everyone using the model.</p>
           <p>Rounding numbers to 4 bits can make the answers slightly worse, so measuring how much worse is part of the plan.</p>
         </div>
       </div>
@@ -192,7 +192,7 @@
               <li><span>4-bit kernel for small batches</span></li>
               <li><span>4-bit kernel for large batches</span></li>
               <li><span>Faster version for newer GPUs (Ada)</span></li>
-              <li><span>4-bit Qwen3-30B-A3B running in 22 GB</span></li>
+              <li><span>4-bit Qwen3-30B-A3B on the 22 GB card</span></li>
             </ul>
             <p class="small">Target: use at least 80% of the RTX 2080 Ti’s memory speed, which is 616 GB/s.</p>
           </div>
