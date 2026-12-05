@@ -50,6 +50,15 @@
   }
 }
 
+/* Increased contrast: darker secondary text (9.3:1 light, 10.9:1 dark) */
+@media (prefers-contrast: more) {
+  :root { --graphite: #3d4248; --pencil: #595f67; }
+  :root[data-theme="dark"] { --graphite: #c3c7cc; --pencil: #a0a5ab; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --graphite: #c3c7cc; --pencil: #a0a5ab; }
+}
+
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -481,6 +490,10 @@ code, .code {
   .title > .m { display: none; }
   .title > .c { padding-top: 3rem; }
   .slug .role { display: block; margin-left: 0; }
+  /* Touch targets: 44px tall links and theme button */
+  .slug nav { row-gap: 0; }
+  .slug nav a { padding-block: 0.625rem; }
+  .theme { width: 2.75rem; height: 2.75rem; }
 }
 
 @media (max-width: 520px) {

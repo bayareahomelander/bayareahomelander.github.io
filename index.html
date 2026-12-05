@@ -16,8 +16,12 @@
 <script>
 (function () {
   var d = document.documentElement;
-  try { var t = localStorage.getItem("theme"); if (t) d.dataset.theme = t; } catch (e) {}
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var seen = false;
+  try {
+    var t = sessionStorage.getItem("theme"); if (t) d.dataset.theme = t;
+    seen = sessionStorage.getItem("inked") === "1"; /* the sentence inks once per visit */
+  } catch (e) {}
+  if (!seen && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     d.classList.add("motion");
     setTimeout(function () { if (!d.classList.contains("inking")) d.classList.remove("motion"); }, 2500);
   }
@@ -31,7 +35,7 @@
   <header class="slug">
     <div>
       <h1 class="name"><a href="./">Paco Sun</a></h1>
-      <span class="role">Machine learning engineer, LLM inference<span class="sep" aria-hidden="true"> · </span>Vancouver</span>
+      <span class="role">Machine learning engineer, LLM inference<span class="sep" aria-hidden="true"> · </span><span class="visually-hidden">, </span>Vancouver</span>
     </div>
     <nav aria-label="Contact and profiles">
       <a href="mailto:sunweichenp@gmail.com">sunweichenp@gmail.com</a>
@@ -63,16 +67,16 @@
       <div class="c">
         <article class="entry">
           <h3><a href="onyx/">Onyx</a></h3>
-          <p class="sub">Grammar-constrained LLM inference engine<span class="sep" aria-hidden="true">·</span>Python, Rust, CUDA, MLX</p>
+          <p class="sub">Grammar-constrained LLM inference engine<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>Python, Rust, CUDA, MLX</p>
           <p>Speculative decoding that enforces a regex or JSON Schema while it generates. On a fixed 48-case benchmark, Onyx ran 1.49× faster than Qwen3-8B alone on an RTX 2080 Ti, and 2.1–2.4× faster on JSON, regex and code, with every output identical to the model running alone, token for token. The nine cases that are still slower are reported too.</p>
-          <p class="links"><a href="onyx/">How it works<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9.2M6.6 2.4 10.2 6l-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://github.com/bayareahomelander/Onyx">Repository</a></p>
+          <p class="links"><a href="onyx/">How it works<span class="visually-hidden">: Onyx</span><svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9.2M6.6 2.4 10.2 6l-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://github.com/bayareahomelander/Onyx">Repository</a></p>
         </article>
         <article class="entry">
           <h3><a href="baryte/">Baryte</a></h3>
-          <p class="sub">Mixture-of-experts LLM engine, in progress<span class="sep" aria-hidden="true">·</span>C++20, CUDA</p>
+          <p class="sub">Mixture-of-experts LLM engine, in progress<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>C++20, CUDA</p>
           <p>An engine, being built from scratch, to run mixture-of-experts models quickly for many people at once, on one graphics card. The main target is a 4-bit version of Qwen3-30B-A3B on a 22 GB RTX 2080 Ti. So far Baryte runs whole layers of small test models without PyTorch. Its results match Hugging Face almost exactly (cosine similarity of at least 0.99999927, where 1 is a perfect match), and 459 automated tests pass. Writing text comes next, then speed.</p>
           <p class="tally"><span class="ticks" aria-hidden="true"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done phase"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i class="phase"></i><i></i><i></i><i></i><i></i><i class="phase"></i><i></i><i></i><i></i><i></i><i class="phase"></i><i></i><i></i><i></i><i class="phase"></i><i></i><i></i><i></i></span><span>7 of 26 milestones built and checked</span></p>
-          <p class="links"><a href="baryte/">How it works<svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9.2M6.6 2.4 10.2 6l-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+          <p class="links"><a href="baryte/">How it works<span class="visually-hidden">: Baryte</span><svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h9.2M6.6 2.4 10.2 6l-3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
         </article>
       </div>
     </section>
@@ -82,7 +86,7 @@
       <div class="c">
         <article class="entry">
           <h3>Machine Learning Engineer, Z.AI</h3>
-          <p class="sub">Remote, Canada<span class="sep" aria-hidden="true">·</span>June 2022 – February 2025</p>
+          <p class="sub">Remote, Canada<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>June 2022 – February 2025</p>
           <ul>
             <li>Optimized LLM serving with TensorRT-LLM, FlashAttention, KV-cache reuse and continuous batching, cutting median response latency by 28% under multi-user load.</li>
             <li>Fine-tuned GLM-family models with LoRA and 4-bit QLoRA, raising multilingual benchmark accuracy by 8% at roughly 30% lower adapter training cost than full fine-tuning.</li>
@@ -93,7 +97,7 @@
         </article>
         <article class="entry">
           <h3>Data Science Research Assistant, University of British Columbia</h3>
-          <p class="sub">Vancouver<span class="sep" aria-hidden="true">·</span>September 2019 – April 2021</p>
+          <p class="sub">Vancouver<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>September 2019 – April 2021</p>
           <ul>
             <li>Analyzed 5,000+ social media observations with Python, pandas and NumPy, then built supervised models over 200+ features, improving classification precision by 10% over a logistic-regression baseline.</li>
           </ul>
@@ -106,7 +110,7 @@
       <div class="c">
         <article class="entry">
           <h3>Bachelor’s degree, University of British Columbia</h3>
-          <p class="sub">Vancouver<span class="sep" aria-hidden="true">·</span>2016 – 2021</p>
+          <p class="sub">Vancouver<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>2016 – 2021</p>
         </article>
       </div>
     </section>

@@ -2,7 +2,7 @@
   "use strict";
   var d = document.documentElement;
 
-  /* Theme: follows the system until the visitor picks one */
+  /* Theme: follows the system unless the visitor picks one for this visit */
   var toggle = document.querySelector("[data-theme-toggle]");
   var darkQuery = matchMedia("(prefers-color-scheme: dark)");
   function current() {
@@ -16,7 +16,7 @@
     toggle.addEventListener("click", function () {
       var next = current() === "dark" ? "light" : "dark";
       d.dataset.theme = next;
-      try { localStorage.setItem("theme", next); } catch (e) {}
+      try { sessionStorage.setItem("theme", next); } catch (e) {}
       label();
     });
     darkQuery.addEventListener("change", label);
@@ -50,11 +50,14 @@
   // Round 2: the third drafted word is wrong; the target rejects it and writes its own.
   at(330, set(5, "draft")); at(70, set(6, "draft")); at(70, set(7, "draft", "the"));
   at(420, function () { set(5, "ink")(); set(6, "ink")(); set(7, "reject")(); });
-  at(420, set(7, "ink", "a"));
+  at(800, set(7, "ink", "a")); // hold the strike long enough to see
   // Round 3: three drafted words, all accepted; the sentence is done.
   at(300, set(8, "draft")); at(70, set(9, "draft")); at(70, set(10, "draft"));
   at(420, function () { set(8, "ink")(); set(9, "ink")(); set(10, "ink")(); });
-  at(200, function () { if (tick) tick.classList.add("landed"); });
+  at(200, function () {
+    if (tick) tick.classList.add("landed");
+    try { sessionStorage.setItem("inked", "1"); } catch (e) {} // don't replay this visit
+  });
 
   var start = performance.now();
   var next = 0;
