@@ -1,0 +1,87 @@
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
+
+import { GlassButton } from '@/components/liquid-glass'
+import { glassPrimary, useGlassRow } from '@/components/site/glass'
+import { Page, Section } from '@/components/site/layout'
+import { focusRing } from '@/components/site/text-link'
+import { links } from '@/content/site'
+import { type Course, courses, progress, series } from '@/content/writing'
+import { cn } from '@/lib/utils'
+
+import { ArticleFigure } from './writing-figures'
+
+// The Writing page: the Medium series, one section per course, every published article in order.
+// The words are in src/content/writing.ts.
+
+function Intro() {
+  const { size } = useGlassRow()
+  const total = courses.reduce((n, course) => n + course.articles.length, 0)
+  return (
+    <section aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
+      <p className="text-sm font-medium text-muted">
+        {total} articles · {courses.length} courses
+      </p>
+      <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
+        Writing
+      </h1>
+      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{series.intro}</p>
+      <p className="mt-5 max-w-2xl leading-7 text-muted">{series.about}</p>
+      {/* The page's one glass: where the series lives. */}
+      <div className="mt-9">
+        <GlassButton asChild material="tinted" size={size} className={glassPrimary} icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />}>
+          <a href={links.medium}>{series.more}</a>
+        </GlassButton>
+      </div>
+    </section>
+  )
+}
+
+function CourseSection({ course }: { course: Course }) {
+  return (
+    <Section id={`course-${course.number}`} title={`Course ${course.number}`}>
+      <h3 className="text-2xl font-semibold tracking-tight">{course.name}</h3>
+      <p className="mt-1 text-sm text-muted">{progress(course)}</p>
+      <p className="mt-4 max-w-2xl leading-7">{course.mission}</p>
+      {/* A numbered list, so a screen reader already says each article's number; the visible one is hidden from it. */}
+      <ol className="mt-8 divide-y divide-rule border-y border-rule">
+        {course.articles.map((article) => (
+          <li
+            key={article.number}
+            className={cn(
+              'grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-5 sm:grid-cols-[2.5rem_minmax(0,1fr)]',
+              article.figure && 'lg:grid-cols-[2.5rem_minmax(0,1fr)_13.5rem]',
+            )}
+          >
+            <span aria-hidden className="text-sm text-muted tabular-nums">
+              {article.number}
+            </span>
+            <div>
+              <h4 className="leading-7">
+                <a href={article.href} className={cn('font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink', focusRing)}>
+                  {article.title}
+                </a>
+              </h4>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{article.summary}</p>
+            </div>
+            {/* Under the summary, beside it once the column is wide enough (1024 px). */}
+            {article.figure && (
+              <ArticleFigure {...article.figure} className="col-start-2 mt-4 max-w-60 self-start lg:col-start-3 lg:row-start-1 lg:mt-1 lg:w-48 lg:max-w-none lg:justify-self-end" />
+            )}
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
+
+export function WritingPage() {
+  return (
+    <Page current="writing">
+      <Intro />
+      {courses.map((course) => (
+        <CourseSection key={course.number} course={course} />
+      ))}
+    </Page>
+  )
+}

@@ -1,0 +1,3 @@
+# LF everywhere, so the Liquid Glass files stay byte-identical to the kit on Windows.
+* text=auto eol=lf
+*.woff2 binary

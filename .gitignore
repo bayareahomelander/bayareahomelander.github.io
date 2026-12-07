@@ -1,0 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Private source material (contains a phone number)
+Paco Sun Resume 2026.md
+
+# Local notes for Paco and Claude: kept on this PC, never committed or pushed
+AGENTS.md
+CLAUDE.md
+DESIGN.md
+PRODUCT.md

@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* The kit's skill docs in .claude/ are full of example classes; scanning them doubled the CSS. */
+@source not "../.claude";
+
+/*
+ * The palette: one solid, calm colour per theme, no gradients.
+ * Light is sage mist, dark is deep pine. The theme follows the visitor's system setting.
+ */
+@theme {
+  --color-page: #e7ebe3;
+  --color-raised: #f6f8f3;
+  --color-ink: #18201b;
+  --color-muted: #4a564f;
+  --color-rule: #c9d0c5;
+  --color-focus: #1d64c8;
+  /* Marks in the Onyx animation and the Switch's track. Not for text: it is 3.4:1 or more
+     on the page and the panels in both themes, enough for marks, not for words. */
+  --color-accent: #4a8a6a;
+
+  /* A token of the Onyx animation coming in. Under reduced motion it simply appears. */
+  --animate-token-in: token-in 260ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  @keyframes token-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.3em);
+    }
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #121916;
+    --color-raised: #1d2622;
+    --color-ink: #e3e9e2;
+    --color-muted: #9ca9a1;
+    --color-rule: #2b3530;
+    --color-focus: #3291ff;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  background-color: var(--color-page);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
