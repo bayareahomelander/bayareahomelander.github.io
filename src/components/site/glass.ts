@@ -13,6 +13,9 @@ export const glassPrimary = `bg-ink text-page ${focus}`
 /** The other actions: raised glass with a hairline. */
 export const glassSecondary = `border border-rule bg-raised text-ink ${focus}`
 
+/** The `accent` token as a hex: the kit's Switch and RangeSlider take a colour, not a CSS variable. */
+export const ACCENT = '#4a8a6a'
+
 /** One height per row: 48 px from 640 px wide, 40 px below that. `square` sizes an icon-only button. */
 export function useGlassRow() {
   const wide = useMediaQuery('(min-width: 640px)')

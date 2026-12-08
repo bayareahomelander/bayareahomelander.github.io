@@ -9,7 +9,7 @@ export type Article = {
   /** One sentence, drafted from the roadmap's summary. */
   summary: string
   href: string
-  /** A small still picture of one step of the article (src/pages/writing-figures.tsx), and what it shows, for screen readers. */
+  /** A small picture of one step of the article (src/pages/writing-figures.tsx), and what it shows, for screen readers. All are still but `temperature`, which has a slider. */
   figure?: { kind: FigureKind; label: string }
 }
 
@@ -147,7 +147,8 @@ export const courses: Course[] = [
         href: 'https://medium.com/@pacosun/why-can-the-same-prompt-produce-different-answers-3d35af5d63f4',
         figure: {
           kind: 'temperature',
-          label: 'The same four probabilities at three temperatures: “mat” has 88% at T = 0.5, 71% at T = 1 and 52% at T = 2, and the other tokens gain as the temperature rises.',
+          // The one figure that moves: a slider under it sets the temperature. The page adds the probabilities at that temperature.
+          label: 'The four tokens’ probabilities at the temperature the slider below sets.',
         },
       },
       {

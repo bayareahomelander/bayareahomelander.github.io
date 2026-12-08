@@ -18,7 +18,7 @@ function Intro() {
   const { size } = useGlassRow()
   const total = courses.reduce((n, course) => n + course.articles.length, 0)
   return (
-    <section aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
+    <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
       <p className="text-sm font-medium text-muted">
         {total} articles · {courses.length} courses
       </p>

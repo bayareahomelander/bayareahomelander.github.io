@@ -8,7 +8,7 @@ import { projects, projectsPage } from '@/content/projects'
 export function ProjectsPage() {
   return (
     <Page current="projects">
-      <section aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
+      <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
         <p className="text-sm font-medium text-muted">{projects.length} projects</p>
         <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
           {projectsPage.title}

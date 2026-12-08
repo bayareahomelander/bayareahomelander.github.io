@@ -1,3 +1,6 @@
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
+
 import { ContactActions } from '@/components/site/contact-actions'
 import { Page, Section } from '@/components/site/layout'
 import { ProjectSummary } from '@/components/site/project-summary'
@@ -11,7 +14,7 @@ import { cn } from '@/lib/utils'
 
 function Intro() {
   return (
-    <section aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-24 sm:pb-24">
+    <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-24 sm:pb-24">
       {/* On a phone the status line doesn't fit in one line, so the location gets its own, without the dot. */}
       <p className="text-sm font-medium text-muted">
         {intro.status}
@@ -84,9 +87,15 @@ function Writing() {
       <p className="max-w-2xl leading-7">{writing.intro}</p>
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {writing.courses.map((course) => (
-          <li key={course.name} className="rounded-2xl border border-rule bg-raised px-5 py-4">
-            <p className="font-semibold">{course.name}</p>
-            <p className="mt-1 text-sm text-muted">{course.note}</p>
+          <li key={course.name}>
+            {/* The whole box leads to the course on the Writing page; its border darkens under the pointer. */}
+            <a href={course.href} className={cn(focusRing, 'group block h-full rounded-2xl border border-rule bg-raised px-5 py-4 transition-colors hover:border-muted')}>
+              <span className="flex items-center justify-between gap-3 font-semibold">
+                {course.name}
+                <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" />
+              </span>
+              <span className="mt-1 block text-sm text-muted">{course.note}</span>
+            </a>
           </li>
         ))}
       </ul>

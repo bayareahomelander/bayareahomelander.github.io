@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'
+import { ACCENT } from '@/components/site/glass'
 import { StepControls } from '@/components/site/step-controls'
 import { animation, END, type Round } from '@/content/onyx-animation'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -19,8 +20,6 @@ const OUT = animation.output
 const ALONE_PASSES = OUT.length + 1
 /** The most tokens one pass can write: three kept guesses and the target's own. */
 const MOST = 4
-/** The Switch's track while on: the `accent` token, as a hex, which is all the Switch takes. */
-const ACCENT = '#4a8a6a'
 
 // Timing, in ms.
 const GUESS = 220 // between the draft's guesses: it writes them one after another
@@ -133,8 +132,10 @@ function Lane({ name, tokens, bars, fillFrom }: { name: string; tokens: Token[];
         </p>
       </div>
       <p className="sr-only">{written.length ? `Output so far: ${written.map((t) => t.text).join('')}` : 'No output yet.'}</p>
-      {/* Two lines at most, at 375 px too: the height is kept so nothing below jumps. */}
-      <div aria-hidden className="min-h-[3.375rem] pt-3 font-mono text-[0.8125rem] sm:text-[0.9375rem]">
+      {/* Two lines at most, at 375 px too: the height of two (26 px a line, after 12 px above) is kept
+          so nothing below jumps. Plex Mono is wider than the system mono it replaced, so phones take
+          it at 12 px; its tall lowercase reads about as large as the old 13 px. */}
+      <div aria-hidden className="min-h-16 pt-3 font-mono text-[0.75rem] sm:text-[0.9375rem]">
         {tokens.map((token) => (
           <TokenMark key={token.key} token={token} />
         ))}
@@ -203,8 +204,10 @@ export function OnyxAnimation() {
           <Lane name={animation.lanes.alone} tokens={aloneTokens(view)} bars={Array(view.alone).fill(1)} fillFrom={view.fillFrom} />
         </div>
 
-        {/* Read aloud when the visitor steps through it, not while it plays by itself. */}
-        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[5.25rem]">
+        {/* Read aloud when the visitor steps through it, not while it plays by itself.
+            Room for the longest caption, so nothing below jumps: five lines on a phone, four from
+            640 px (where the column is narrowest beside the section names), three from 768 px. */}
+        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
           <Caption text={frame.caption} />
         </p>
 

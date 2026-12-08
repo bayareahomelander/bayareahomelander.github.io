@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
+import { useGlassRow } from '@/components/site/glass'
 import { StepControls } from '@/components/site/step-controls'
-import { layerAnimation, type Stage } from '@/content/baryte-animation'
+import { layerAnimation, type Stage, type Way } from '@/content/baryte-animation'
 import { useStepPlayer } from '@/lib/use-step-player'
 import { cn } from '@/lib/utils'
 
@@ -180,6 +182,9 @@ const notes = (stage: Stage) => ({
   launch: launchNotes[stage] ?? '',
 })
 
+/** The way to run the layer a stage shows, if it shows one. */
+const wayOf = (stage: Stage): Way | null => (stage === 'wait' ? 'sized' : stage === 'padded' || stage === 'sized' || stage === 'planned' ? stage : null)
+
 export function BaryteAnimation() {
   const player = useStepPlayer({
     count: steps.length,
@@ -189,7 +194,17 @@ export function BaryteAnimation() {
   })
   const { stage, caption } = steps[player.step]
   const note = notes(stage)
-  const { rows } = layerAnimation
+  const { rows, ways } = layerAnimation
+  const { size } = useGlassRow()
+
+  /** Go straight to a way's first step. Like any control, it stops the animation playing by itself. */
+  const show = (way: Way) => {
+    player.take()
+    player.jump(
+      steps.findIndex((s) => s.stage === way),
+      false,
+    )
+  }
 
   return (
     <figure className="mt-8">
@@ -208,13 +223,26 @@ export function BaryteAnimation() {
           </Row>
         </div>
 
-        {/* Read aloud when the visitor steps through it, not while it plays by itself. */}
-        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[5.25rem]">
+        {/* Read aloud when the visitor steps through it, not while it plays by itself.
+            Room for the longest caption, so nothing below jumps: five lines on a phone, four from
+            640 px (where the column is narrowest beside the section names), three from 768 px. */}
+        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
           {caption}
         </p>
 
-        <div className="mt-5 border-t border-rule pt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-rule pt-5">
           <StepControls labels={layerAnimation.controls} player={player} count={steps.length} />
+          {/* No way is picked until the animation reaches the first; the lens then follows it as it plays.
+              The kit's grey for the other options and its blue focus ring are under 4.5:1 and 3:1 on the light
+              panel, so they take the site's `muted` and `focus`. */}
+          <GlassTabs
+            aria-label={ways.label}
+            options={ways.options}
+            value={wayOf(stage)}
+            onValueChange={show}
+            size={size}
+            className="sm:ml-auto [&_[role=radio]:focus-visible]:ring-focus [&_[role=radio][aria-checked=false]]:text-muted [&_[role=radio][aria-checked=false]:hover]:text-ink"
+          />
         </div>
       </div>
       <figcaption className="mt-3 max-w-2xl text-sm leading-6 text-muted">{layerAnimation.note}</figcaption>

@@ -1,12 +1,16 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
+import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider'
+import { ACCENT } from '@/components/site/glass'
 import type { FigureKind } from '@/content/writing'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 
-// Small still pictures for the Writing page, one step of an article each. They are drawn in
-// the site's colours, so they follow the theme, with `accent` for the one thing that matters.
+// Small pictures for the Writing page, one step of an article each. They are drawn in the
+// site's colours, so they follow the theme, with `accent` for the one thing that matters.
 // Every number comes from the article's own draft. Each is 160 × 96 units; the words a screen
-// reader hears are in src/content/writing.ts.
+// reader hears are in src/content/writing.ts. All are still but Article 10's, whose slider sets
+// the temperature.
 
 const W = 160
 const H = 96
@@ -65,13 +69,27 @@ const finalQuery = wQ[0].map((_, j) => finalState.reduce((sum, x, i) => sum + x 
 /** Article 8: the final position's feed-forward step: widened to these four, then ReLU zeroes the negative one. */
 const widened = [0.194272, 0.921724, -2.426264, 0.194272]
 
-/** Articles 9 to 11: the four-token vocabulary, and its probabilities at three temperatures and without position. */
+/** Articles 9 to 11: the four-token vocabulary, its logits, and its probabilities without position. */
 const vocabularyNames = ['mat', 'rug', 'cat', '"."']
-const temperatures = [
-  { head: 'T = 0.5', p: [0.881707, 0.117105, 0.000512, 0.000676] },
-  { head: 'T = 1', p: [0.706104, 0.257332, 0.017008, 0.019556] },
-  { head: 'T = 2', p: [0.519397, 0.313554, 0.080611, 0.086438] },
-]
+const logits = [2.437521, 1.428127, -1.288549, -1.148972]
+
+/** Article 10's temperature: softmax of the logits divided by T. */
+const atTemperature = (t: number) => {
+  const top = Math.max(...logits) / t
+  const e = logits.map((z) => Math.exp(z / t - top))
+  const sum = e.reduce((a, b) => a + b, 0)
+  return e.map((x) => x / sum)
+}
+if (import.meta.env.DEV) {
+  // Three rows of Article 10's temperature table, which the figure must keep matching.
+  const table = { 0.5: [0.881707, 0.117105, 0.000512, 0.000676], 1: [0.706104, 0.257332, 0.017008, 0.019556], 2: [0.519397, 0.313554, 0.080611, 0.086438] }
+  for (const [t, row] of Object.entries(table))
+    console.assert(
+      atTemperature(Number(t)).every((p, i) => Math.abs(p - row[i]) < 1e-6),
+      `Writing figures: T = ${t} no longer matches Article 10`,
+    )
+}
+
 const positionOff = [
   { head: 'with position', p: [0.706104, 0.257332, 0.017008, 0.019556] },
   { head: 'without', p: [0.259035, 0.674864, 0.016144, 0.049957] },
@@ -370,10 +388,6 @@ function FeedForward() {
   )
 }
 
-function Temperature() {
-  return <BarColumns columns={temperatures} xs={[36, 78, 120]} full={34} />
-}
-
 function PositionOff() {
   return <BarColumns columns={positionOff} xs={[36, 96]} full={46} percent />
 }
@@ -528,7 +542,46 @@ function Probabilities() {
   })
 }
 
-const drawings: Record<FigureKind, () => ReactNode> = {
+/** A probability as the figures write it: whole percents, one decimal under 1%. */
+const percent = (p: number) => {
+  const v = p * 100
+  return v >= 99.5 ? '>99%' : v >= 1 ? `${Math.round(v)}%` : v >= 0.1 ? `${v.toFixed(1)}%` : '<0.1%'
+}
+
+/** Article 10: the probabilities at one temperature, the favourite in `accent`. */
+function Temperature({ t }: { t: number }) {
+  const p = atTemperature(t)
+  const lead = p.indexOf(Math.max(...p))
+  const top = 24
+  const row = 17
+  const bar = 8
+  const left = 44
+  const full = 70
+  return (
+    <>
+      <Note x={left - 30} y={14} anchor="start">
+        T = {t.toFixed(1)}
+      </Note>
+      {vocabularyNames.map((name, i) => {
+        const length = Math.max(1.5, p[i] * full)
+        const y = top + i * row
+        return (
+          <g key={name}>
+            <text x={left - 6} y={y + bar - 1} textAnchor="end" fontSize={9} className={`${mono} text-muted`}>
+              {name}
+            </text>
+            <rect x={left} y={y} width={length} height={bar} rx={1.5} className={i === lead ? 'fill-accent' : 'fill-ink'} />
+            <text x={left + length + 4} y={y + bar - 1} fontSize={8} className={`${mono} text-muted`}>
+              {percent(p[i])}
+            </text>
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
+const drawings: Record<Exclude<FigureKind, 'temperature'>, () => ReactNode> = {
   pipeline: Pipeline,
   tokens: Tokens,
   vectors: Vectors,
@@ -538,16 +591,41 @@ const drawings: Record<FigureKind, () => ReactNode> = {
   heads: Heads,
   feedforward: FeedForward,
   probabilities: Probabilities,
-  temperature: Temperature,
   'position-off': PositionOff,
   loss: Loss,
 }
 
+const panel = 'block h-auto w-full rounded-xl border border-rule bg-raised'
+
+/**
+ * Article 10's figure, the one that moves: a slider under it sets the temperature, from 0.1 to 2,
+ * and the bars follow. It starts at T = 1, the plain softmax.
+ */
+function TemperatureFigure({ label, className }: { label: string; className?: string }) {
+  const [t, setT] = useState(1)
+  const dark = useMediaQuery('(prefers-color-scheme: dark)')
+  const now = atTemperature(t)
+    .map((p, i) => `${vocabularyNames[i]} ${percent(p)}`)
+    .join(', ')
+  return (
+    <div className={className}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${label} At T = ${t.toFixed(1)}: ${now}.`} className={panel}>
+        <Temperature t={t} />
+      </svg>
+      {/* The kit's focus outline is its own blue, under 3:1 on the light page; this turns it to the site's `focus`. */}
+      <div className="mt-3 px-1 [&_[data-slot=slider-track]:has(:focus-visible)]:outline-focus">
+        <RangeSlider label="Temperature" value={t} onChange={setT} min={0.1} max={2} step={0.1} size="sm" showValue={false} color={ACCENT} theme={dark ? 'dark' : 'light'} />
+      </div>
+    </div>
+  )
+}
+
 /** One article's picture, on a plain raised panel. */
 export function ArticleFigure({ kind, label, className }: { kind: FigureKind; label: string; className?: string }) {
+  if (kind === 'temperature') return <TemperatureFigure label={label} className={className} />
   const Drawing = drawings[kind]
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={cn('block h-auto w-full rounded-xl border border-rule bg-raised', className)}>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className={cn(panel, className)}>
       <Drawing />
     </svg>
   )

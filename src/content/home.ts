@@ -45,6 +45,7 @@ const featured = [article(2, 1), article(1, 11), article(1, 1)]
 
 export const writing = {
   intro: series.intro,
-  courses: courses.map((course) => ({ name: course.name, note: `Course ${course.number} · ${progress(course)}` })),
+  // Each course leads to its section of the Writing page (its heading's id there).
+  courses: courses.map((course) => ({ name: course.name, note: `Course ${course.number} · ${progress(course)}`, href: `/writing/#course-${course.number}-title` })),
   featured: featured.map((a) => ({ title: a.title, meta: `Course ${a.course.number}, Article ${a.number}`, href: a.href })),
 }

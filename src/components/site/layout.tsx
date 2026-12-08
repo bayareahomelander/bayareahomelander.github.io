@@ -1,8 +1,12 @@
-import type { ReactNode } from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Copy01Icon } from '@hugeicons/core-free-icons'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 
-import { links, nav, person, type Section as SiteSection } from '@/content/site'
+import { GlassButton } from '@/components/liquid-glass'
+import { copyEmail, links, nav, person, type Section as SiteSection } from '@/content/site'
 import { cn } from '@/lib/utils'
 
+import { glassSecondary } from './glass'
 import { focusRing, TextLink } from './text-link'
 
 // The frame every page shares: skip link, header, a reading column and the contact footer.
@@ -44,38 +48,83 @@ function Header({ current }: { current: SiteSection }) {
   )
 }
 
-function Footer() {
+// The toast's code (about 33 KB gzipped) loads only when someone presses Copy, not with every page.
+const loadToast = () => import('@/components/liquid-glass/glass-toast')
+const GlassToaster = lazy(() => loadToast().then((m) => ({ default: m.GlassToaster })))
+
+/**
+ * Copies the address and says so in a toast. Without the clipboard (an insecure page, a refusal) the
+ * toast says it couldn't, and shows the address. The copy starts at once, inside the press, which
+ * Safari requires; the toast's code loads meanwhile.
+ */
+function CopyEmail({ onFirstCopy }: { onFirstCopy: () => void }) {
+  const copy = async () => {
+    onFirstCopy()
+    const copied = navigator.clipboard ? navigator.clipboard.writeText(links.email).then(() => true, () => false) : Promise.resolve(false)
+    const [{ toast }, ok] = await Promise.all([loadToast(), copied])
+    if (ok) toast.success(copyEmail.done)
+    else toast.error(copyEmail.failed, { description: links.email })
+  }
   return (
-    <Section id="contact" title="Contact" as="footer">
-      <p className="leading-7">
-        Email{' '}
-        <TextLink href={`mailto:${links.email}`} className="font-normal">
-          {links.email}
-        </TextLink>
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-        <li>
-          <TextLink href={links.github} arrow="out">
-            GitHub
-          </TextLink>
-        </li>
-        <li>
-          <TextLink href={links.linkedin} arrow="out">
-            LinkedIn
-          </TextLink>
-        </li>
-        <li>
-          <TextLink href={links.resume} download={links.resumeFile}>
-            Résumé<span className="sr-only"> (PDF)</span>
-          </TextLink>
-        </li>
-      </ul>
-    </Section>
+    // A 32 px row: the footer's line of text is 28 px.
+    <GlassButton material="tinted" size="sm" className={glassSecondary} icon={<HugeiconsIcon icon={Copy01Icon} />} iconPosition="start" onClick={copy}>
+      {copyEmail.button}
+      <span className="sr-only">{copyEmail.what}</span>
+    </GlassButton>
+  )
+}
+
+function Footer() {
+  const [toaster, setToaster] = useState(false)
+  return (
+    <>
+      <Section id="contact" title="Contact" as="footer">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="leading-7">
+            Email{' '}
+            <TextLink href={`mailto:${links.email}`} className="font-normal">
+              {links.email}
+            </TextLink>
+          </p>
+          <CopyEmail onFirstCopy={() => setToaster(true)} />
+        </div>
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+          <li>
+            <TextLink href={links.github} arrow="out">
+              GitHub
+            </TextLink>
+          </li>
+          <li>
+            <TextLink href={links.linkedin} arrow="out">
+              LinkedIn
+            </TextLink>
+          </li>
+          <li>
+            <TextLink href={links.resume} download={links.resumeFile}>
+              Résumé<span className="sr-only"> (PDF)</span>
+            </TextLink>
+          </li>
+        </ul>
+      </Section>
+      {/* Where the "copied" toast comes up: at the bottom, near the button that asked for it. */}
+      {toaster && (
+        <Suspense>
+          <GlassToaster side="bottom" align="center" />
+        </Suspense>
+      )}
+    </>
   )
 }
 
 /** A whole page: `current` marks where it sits in the navigation. */
 export function Page({ current, children }: { current: SiteSection; children: ReactNode }) {
+  // A link to a part of a page (/writing/#course-1-title) arrives before the script has drawn
+  // that part, so the browser finds nothing to scroll to. Go there once the page is drawn.
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   return (
     <>
       <a

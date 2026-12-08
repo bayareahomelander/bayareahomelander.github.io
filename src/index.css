@@ -8,6 +8,11 @@
  * Light is sage mist, dark is deep pine. The theme follows the visitor's system setting.
  */
 @theme {
+  /* IBM Plex Sans and IBM Plex Mono (Paco's pick, 2026-12-07), loaded in src/render.tsx.
+     The system fonts stand in until they arrive. */
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   --color-page: #e7ebe3;
   --color-raised: #f6f8f3;
   --color-ink: #18201b;
@@ -25,6 +30,16 @@
     from {
       opacity: 0;
       transform: translateY(0.3em);
+    }
+  }
+
+  /* A page's intro coming in, line by line, once (see [data-rise] below). */
+  --animate-rise: rise 700ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
     }
   }
 }
@@ -48,4 +63,49 @@ body {
   background-color: var(--color-page);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Headings break into even lines; paragraphs avoid a lone word on their last line. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Selected text takes a wash of the site's one colour. */
+::selection {
+  background-color: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+/* A heading reached through a link keeps a little room above it. */
+[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+/* Each page's intro rises in once, a line at a time. Under reduced motion it is simply there,
+   and in-page jumps (the skip link) don't scroll smoothly. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  [data-rise] > * {
+    animation: var(--animate-rise);
+  }
+  [data-rise] > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  [data-rise] > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  [data-rise] > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  [data-rise] > :nth-child(n + 5) {
+    animation-delay: 280ms;
+  }
 }

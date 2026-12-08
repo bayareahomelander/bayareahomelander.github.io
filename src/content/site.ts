@@ -16,6 +16,15 @@ export const links = {
   resumeFile: 'Paco Sun Resume.pdf',
 }
 
+/** The footer's copy button and the toast it shows. Many visitors have no mail app for a mailto: link. */
+export const copyEmail = {
+  button: 'Copy',
+  /** Added for screen readers, after the button's word. */
+  what: ' email address',
+  done: 'Email address copied',
+  failed: 'Couldn’t copy the address',
+}
+
 export type Section = 'home' | 'projects' | 'writing'
 
 // No Experience page: the home page's Experience section is enough.

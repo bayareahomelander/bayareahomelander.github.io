@@ -17,7 +17,7 @@ import { BaryteAnimation } from './baryte-animation'
 function Intro() {
   const { size } = useGlassRow()
   return (
-    <section aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
+    <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
       <p className="text-sm font-medium text-muted">Project · {baryte.status}</p>
       <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
         {baryte.name}

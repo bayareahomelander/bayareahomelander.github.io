@@ -6,6 +6,8 @@
 
 /** The stages, in order. Each step of the animation shows one. */
 export type Stage = 'start' | 'routed' | 'skew' | 'padded' | 'sized' | 'wait' | 'planned'
+/** The stages that each show one way to run the layer; `wait` is part of `sized`. */
+export type Way = Extract<Stage, 'padded' | 'sized' | 'planned'>
 
 export const layerAnimation = {
   title: 'One mixture-of-experts layer',
@@ -71,6 +73,16 @@ export const layerAnimation = {
   rows: { tokens: 'Tokens', experts: 'Experts', launches: 'Kernel launches' },
 
   controls: { label: 'Animation', back: 'Previous step', play: 'Play', pause: 'Pause', replay: 'Play again', next: 'Next step' },
+
+  /** The three ways to run the layer, to go straight to one and compare them. Each opens its first step. */
+  ways: {
+    label: 'Ways to run the layer',
+    options: [
+      { value: 'padded', label: 'Padded' },
+      { value: 'sized', label: 'Per expert' },
+      { value: 'planned', label: 'Planned' },
+    ] satisfies { value: Way; label: string }[],
+  },
 
   note: 'An illustration. The batch’s totals match the audit’s median 16-token batch in layer 6: 32 of 64 experts busy, the busiest taking 15 tokens. Which token goes to which expert is scripted, and the launch row counts launches rather than drawing time. The last step is planned work.',
 }
