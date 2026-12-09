@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Copy01Icon } from '@hugeicons/core-free-icons'
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react'
 
 import { GlassButton } from '@/components/liquid-glass'
 import { copyEmail, links, nav, person, type Section as SiteSection } from '@/content/site'
@@ -9,27 +9,29 @@ import { cn } from '@/lib/utils'
 import { glassSecondary } from './glass'
 import { focusRing, TextLink } from './text-link'
 
-// The frame every page shares: skip link, header, a reading column and the contact footer.
+// The frame every page shares: skip link, header, a reading column and the footer (contact, then
+// the header's links again).
 
 /** A section of a page: its name in a narrow column on the left (above, on a phone), its content on the right. */
-export function Section({ id, title, children, as: Tag = 'section' }: { id: string; title: string; children: ReactNode; as?: 'section' | 'footer' }) {
+export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <Tag aria-labelledby={`${id}-title`} className="grid gap-x-10 gap-y-5 border-t border-rule py-12 sm:grid-cols-[8rem_minmax(0,1fr)] sm:py-16">
+    <section aria-labelledby={`${id}-title`} className="grid gap-x-10 gap-y-5 border-t border-rule py-12 sm:grid-cols-[8rem_minmax(0,1fr)] sm:py-16">
       <h2 id={`${id}-title`} className="text-sm font-semibold text-muted sm:pt-1">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>
-    </Tag>
+    </section>
   )
 }
 
-function Header({ current }: { current: SiteSection }) {
+/** The site's name, which leads home, and its pages, the current one marked: at the top of every page and again at its foot. */
+function SiteLinks({ current, label }: { current: SiteSection; label: string }) {
   return (
-    <header className="flex items-center justify-between gap-6 py-6">
+    <>
       <a href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('font-semibold', focusRing)}>
         {person.name}
       </a>
-      <nav aria-label="Main">
+      <nav aria-label={label}>
         <ul className="flex gap-5 text-sm font-medium">
           {nav.map((item) => (
             <li key={item.href}>
@@ -44,6 +46,14 @@ function Header({ current }: { current: SiteSection }) {
           ))}
         </ul>
       </nav>
+    </>
+  )
+}
+
+function Header({ current }: { current: SiteSection }) {
+  return (
+    <header className="flex items-center justify-between gap-6 py-6">
+      <SiteLinks current={current} label="Main" />
     </header>
   )
 }
@@ -74,38 +84,44 @@ function CopyEmail({ onFirstCopy }: { onFirstCopy: () => void }) {
   )
 }
 
-function Footer() {
+function Footer({ current }: { current: SiteSection }) {
   const [toaster, setToaster] = useState(false)
   return (
     <>
-      <Section id="contact" title="Contact" as="footer">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="leading-7">
-            Email{' '}
-            <TextLink href={`mailto:${links.email}`} className="font-normal">
-              {links.email}
-            </TextLink>
-          </p>
-          <CopyEmail onFirstCopy={() => setToaster(true)} />
+      <footer>
+        <Section id="contact" title="Contact">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="leading-7">
+              Email{' '}
+              <TextLink href={`mailto:${links.email}`} className="font-normal">
+                {links.email}
+              </TextLink>
+            </p>
+            <CopyEmail onFirstCopy={() => setToaster(true)} />
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+            <li>
+              <TextLink href={links.github} arrow="out">
+                GitHub
+              </TextLink>
+            </li>
+            <li>
+              <TextLink href={links.linkedin} arrow="out">
+                LinkedIn
+              </TextLink>
+            </li>
+            <li>
+              <TextLink href={links.resume} download={links.resumeFile}>
+                Résumé<span className="sr-only"> (PDF)</span>
+              </TextLink>
+            </li>
+          </ul>
+        </Section>
+        {/* The header's links again, so the foot of a long page leads somewhere. */}
+        <div className="flex items-center justify-between gap-6 border-t border-rule py-6">
+          <SiteLinks current={current} label="Footer" />
         </div>
-        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-          <li>
-            <TextLink href={links.github} arrow="out">
-              GitHub
-            </TextLink>
-          </li>
-          <li>
-            <TextLink href={links.linkedin} arrow="out">
-              LinkedIn
-            </TextLink>
-          </li>
-          <li>
-            <TextLink href={links.resume} download={links.resumeFile}>
-              Résumé<span className="sr-only"> (PDF)</span>
-            </TextLink>
-          </li>
-        </ul>
-      </Section>
+      </footer>
       {/* Where the "copied" toast comes up: at the bottom, near the button that asked for it. */}
       {toaster && (
         <Suspense>
@@ -119,10 +135,14 @@ function Footer() {
 /** A whole page: `current` marks where it sits in the navigation. */
 export function Page({ current, children }: { current: SiteSection; children: ReactNode }) {
   // A link to a part of a page (/writing/#course-1-title) arrives before the script has drawn
-  // that part, so the browser finds nothing to scroll to. Go there once the page is drawn.
-  useEffect(() => {
-    const id = decodeURIComponent(location.hash.slice(1))
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  // that part, so the browser finds nothing to scroll to. Go there once the page is drawn, before
+  // it is shown. The visitor then sees that part at once: the rest of a page fades in after its
+  // intro (index.css) only for a visitor who starts at the top.
+  useLayoutEffect(() => {
+    const target = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    if (!target) return
+    document.documentElement.dataset.deepLink = ''
+    target.scrollIntoView({ behavior: 'instant' })
   }, [])
 
   return (
@@ -136,7 +156,7 @@ export function Page({ current, children }: { current: SiteSection; children: Re
       <div className="mx-auto max-w-4xl px-6">
         <Header current={current} />
         <main id="main">{children}</main>
-        <Footer />
+        <Footer current={current} />
       </div>
     </>
   )

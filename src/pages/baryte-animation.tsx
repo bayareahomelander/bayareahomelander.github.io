@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { useGlassRow } from '@/components/site/glass'
+import { prose } from '@/components/site/prose'
 import { StepControls } from '@/components/site/step-controls'
 import { layerAnimation, type Stage, type Way } from '@/content/baryte-animation'
 import { useStepPlayer } from '@/lib/use-step-player'
@@ -209,7 +210,7 @@ export function BaryteAnimation() {
   return (
     <figure className="mt-8">
       <div ref={player.figure} className="rounded-2xl border border-rule bg-raised p-5 sm:p-7">
-        <p className="text-sm leading-6 text-muted">{layerAnimation.setting}</p>
+        <p className="text-sm leading-6 text-muted">{prose(layerAnimation.setting)}</p>
 
         <div className="mt-6 space-y-6">
           <Row name={rows.tokens} note={note.tokens}>
@@ -227,7 +228,7 @@ export function BaryteAnimation() {
             Room for the longest caption, so nothing below jumps: five lines on a phone, four from
             640 px (where the column is narrowest beside the section names), three from 768 px. */}
         <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
-          {caption}
+          {prose(caption)}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-rule pt-5">
@@ -245,7 +246,7 @@ export function BaryteAnimation() {
           />
         </div>
       </div>
-      <figcaption className="mt-3 max-w-2xl text-sm leading-6 text-muted">{layerAnimation.note}</figcaption>
+      <figcaption className="mt-3 max-w-2xl text-sm leading-6 text-muted">{prose(layerAnimation.note)}</figcaption>
     </figure>
   )
 }

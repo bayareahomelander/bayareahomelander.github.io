@@ -42,6 +42,15 @@
       transform: translateY(0.5rem);
     }
   }
+
+  /* The rest of a page coming in after its intro: it fades in without moving. */
+  --animate-fade-in: fade-in 700ms cubic-bezier(0.2, 0, 0, 1) both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -87,8 +96,9 @@ li {
   scroll-margin-top: 1.5rem;
 }
 
-/* Each page's intro rises in once, a line at a time. Under reduced motion it is simply there,
-   and in-page jumps (the skip link) don't scroll smoothly. */
+/* Each page's intro rises in once, a line at a time, then the rest of the page fades in, so the
+   first screen fills from the top down. Under reduced motion it is all simply there, and in-page
+   jumps (the skip link) don't scroll smoothly. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -107,5 +117,11 @@ li {
   }
   [data-rise] > :nth-child(n + 5) {
     animation-delay: 280ms;
+  }
+  /* Everything under the intro, one step after its last line. Not when the visitor arrives at a
+     link to a part of the page (layout.tsx): that part is there at once. */
+  :root:not([data-deep-link]) :is([data-rise] ~ *, main ~ footer) {
+    animation: var(--animate-fade-in);
+    animation-delay: 350ms;
   }
 }

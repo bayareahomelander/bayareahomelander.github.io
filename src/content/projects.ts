@@ -22,3 +22,6 @@ export const projectsPage = {
   title: 'Projects',
   lead: 'Two LLM inference engines, from opposite ends. Onyx changes how tokens are decoded; Baryte rewrites the GPU kernels underneath.',
 }
+
+/** The end of each project's own page, which leads on to the next project in the list. */
+export const nextProject = { title: 'Next project' }

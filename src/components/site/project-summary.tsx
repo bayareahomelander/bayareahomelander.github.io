@@ -1,5 +1,6 @@
 import type { Project } from '@/content/projects'
 
+import { prose } from './prose'
 import { TextLink } from './text-link'
 
 /**
@@ -16,12 +17,12 @@ export function ProjectSummary({ project, heading: Heading = 'h3' }: { project: 
         {project.kind} · {project.languages}
         {project.status && <> · {project.status}</>}
       </p>
-      <p className="mt-4 max-w-2xl leading-7">{project.summary}</p>
+      <p className="mt-4 max-w-2xl leading-7">{prose(project.summary)}</p>
       <ul className="mt-8 grid gap-6 sm:grid-cols-3">
         {project.stats.map((stat) => (
           <li key={stat.value}>
-            <p className="text-3xl font-semibold tracking-tight tabular-nums">{stat.value}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{stat.label}</p>
+            <p className="text-3xl font-semibold tracking-tight tabular-nums">{prose(stat.value)}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{prose(stat.label)}</p>
           </li>
         ))}
       </ul>

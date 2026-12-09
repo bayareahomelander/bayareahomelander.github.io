@@ -1,5 +1,6 @@
 import { Page } from '@/components/site/layout'
 import { ProjectSummary } from '@/components/site/project-summary'
+import { prose } from '@/components/site/prose'
 import { projects, projectsPage } from '@/content/projects'
 
 // The Projects page: every project in brief, each leading to its own page.
@@ -13,7 +14,7 @@ export function ProjectsPage() {
         <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
           {projectsPage.title}
         </h1>
-        <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{projectsPage.lead}</p>
+        <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{prose(projectsPage.lead)}</p>
       </section>
       {projects.map((project) => (
         <div key={project.href} className="border-t border-rule py-12 sm:py-16">

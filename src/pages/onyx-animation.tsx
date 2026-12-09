@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react'
 
 import { Switch } from '@/components/liquid-glass/controls/Switch'
 import { ACCENT } from '@/components/site/glass'
+import { prose } from '@/components/site/prose'
 import { StepControls } from '@/components/site/step-controls'
 import { animation, END, type Round } from '@/content/onyx-animation'
 import { useMediaQuery } from '@/lib/use-media-query'
@@ -153,7 +154,7 @@ function Caption({ text }: { text: string }) {
         {part}
       </code>
     ) : (
-      <Fragment key={i}>{part}</Fragment>
+      <Fragment key={i}>{prose(part)}</Fragment>
     ),
   )
 }
@@ -219,7 +220,7 @@ export function OnyxAnimation() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 max-w-2xl text-sm leading-6 text-muted">{animation.note}</figcaption>
+      <figcaption className="mt-3 max-w-2xl text-sm leading-6 text-muted">{prose(animation.note)}</figcaption>
     </figure>
   )
 }

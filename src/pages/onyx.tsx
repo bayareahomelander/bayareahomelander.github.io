@@ -4,6 +4,8 @@ import { GithubIcon, PlayIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass'
 import { glassPrimary, glassSecondary, useGlassRow } from '@/components/site/glass'
 import { Page, Section } from '@/components/site/layout'
+import { NextProject } from '@/components/site/next-project'
+import { prose } from '@/components/site/prose'
 import { onyx } from '@/content/onyx'
 import { animation } from '@/content/onyx-animation'
 
@@ -20,7 +22,7 @@ function Intro() {
       <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
         {onyx.name}
       </h1>
-      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{onyx.lead}</p>
+      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{prose(onyx.lead)}</p>
       <p className="mt-5 text-sm text-muted">
         <span className="sr-only">Built with </span>
         {onyx.stack.join(' · ')}
@@ -45,12 +47,12 @@ function Results() {
       <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
         {onyx.headline.map((stat) => (
           <li key={stat.value}>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{stat.value}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{stat.label}</p>
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">{prose(stat.value)}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{prose(stat.label)}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-12 max-w-2xl leading-7">{onyx.results.intro}</p>
+      <p className="mt-12 max-w-2xl leading-7">{prose(onyx.results.intro)}</p>
       <table className="mt-6 w-full max-w-xl text-left">
         <caption className="sr-only">{onyx.results.caption}</caption>
         <thead className="text-sm text-muted">
@@ -87,7 +89,7 @@ function Results() {
           </tr>
         </tfoot>
       </table>
-      <p className="mt-6 max-w-2xl leading-7">{onyx.results.slower}</p>
+      <p className="mt-6 max-w-2xl leading-7">{prose(onyx.results.slower)}</p>
     </Section>
   )
 }
@@ -97,7 +99,7 @@ function Benchmark() {
     <Section id="benchmark" title="Benchmark">
       <ul className="max-w-2xl list-disc space-y-3 pl-5 leading-7 marker:text-muted">
         {onyx.benchmark.map((point) => (
-          <li key={point}>{point}</li>
+          <li key={point}>{prose(point)}</li>
         ))}
       </ul>
     </Section>
@@ -109,13 +111,13 @@ function Design() {
     <Section id="design" title="Design">
       {/* Draft-then-verify is shown by the animation; the other parts get a line each. */}
       <h3 className="font-semibold">{animation.title}</h3>
-      <p className="mt-2 max-w-2xl leading-7">{animation.intro}</p>
+      <p className="mt-2 max-w-2xl leading-7">{prose(animation.intro)}</p>
       <OnyxAnimation />
       <dl className="mt-12 max-w-2xl border-b border-rule">
         {onyx.design.map((part) => (
           <div key={part.title} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-            <dt className="font-semibold">{part.title}</dt>
-            <dd className="leading-7">{part.body}</dd>
+            <dt className="font-semibold">{prose(part.title)}</dt>
+            <dd className="leading-7">{prose(part.body)}</dd>
           </div>
         ))}
       </dl>
@@ -130,6 +132,7 @@ export function OnyxPage() {
       <Results />
       <Benchmark />
       <Design />
+      <NextProject after={onyx.href} />
     </Page>
   )
 }

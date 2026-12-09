@@ -4,6 +4,8 @@ import { GithubIcon } from '@hugeicons/core-free-icons'
 import { GlassButton } from '@/components/liquid-glass'
 import { glassPrimary, useGlassRow } from '@/components/site/glass'
 import { Page, Section } from '@/components/site/layout'
+import { NextProject } from '@/components/site/next-project'
+import { prose } from '@/components/site/prose'
 import { TextLink } from '@/components/site/text-link'
 import { baryte, type Phase } from '@/content/baryte'
 import { layerAnimation } from '@/content/baryte-animation'
@@ -22,7 +24,7 @@ function Intro() {
       <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
         {baryte.name}
       </h1>
-      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{baryte.lead}</p>
+      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{prose(baryte.lead)}</p>
       <p className="mt-5 text-sm text-muted">
         <span className="sr-only">Built with </span>
         {baryte.stack.join(' · ')}
@@ -44,12 +46,12 @@ function Results() {
       <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
         {baryte.headline.map((stat) => (
           <li key={stat.value}>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{stat.value}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{stat.label}</p>
+            <p className="text-4xl font-semibold tracking-tight tabular-nums">{prose(stat.value)}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{prose(stat.label)}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-12 max-w-2xl leading-7">{results.intro}</p>
+      <p className="mt-12 max-w-2xl leading-7">{prose(results.intro)}</p>
       <table className="mt-6 w-full max-w-xl text-left">
         <caption className="sr-only">{results.caption}</caption>
         <thead className="text-sm text-muted">
@@ -78,7 +80,7 @@ function Results() {
           ))}
         </tbody>
       </table>
-      <p className="mt-6 max-w-2xl leading-7">{results.slower}</p>
+      <p className="mt-6 max-w-2xl leading-7">{prose(results.slower)}</p>
       <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
         {results.reports.map((report) => (
           <TextLink key={report.href} href={report.href} arrow="out">
@@ -95,7 +97,7 @@ function Method() {
     <Section id="method" title="Method">
       <ul className="max-w-2xl list-disc space-y-3 pl-5 leading-7 marker:text-muted">
         {baryte.method.map((point) => (
-          <li key={point}>{point}</li>
+          <li key={point}>{prose(point)}</li>
         ))}
       </ul>
     </Section>
@@ -107,13 +109,13 @@ function Design() {
     <Section id="design" title="Design">
       {/* Why a batch needs a kernel per expert is shown by the animation; the other parts get a line each. */}
       <h3 className="font-semibold">{layerAnimation.title}</h3>
-      <p className="mt-2 max-w-2xl leading-7">{layerAnimation.intro}</p>
+      <p className="mt-2 max-w-2xl leading-7">{prose(layerAnimation.intro)}</p>
       <BaryteAnimation />
       <dl className="mt-12 max-w-2xl border-b border-rule">
         {baryte.design.map((part) => (
           <div key={part.title} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
-            <dt className="font-semibold">{part.title}</dt>
-            <dd className="leading-7">{part.body}</dd>
+            <dt className="font-semibold">{prose(part.title)}</dt>
+            <dd className="leading-7">{prose(part.body)}</dd>
           </div>
         ))}
       </dl>
@@ -140,18 +142,18 @@ function Roadmap() {
   const { roadmap } = baryte
   return (
     <Section id="roadmap" title="Roadmap">
-      <p className="max-w-2xl leading-7">{roadmap.intro}</p>
+      <p className="max-w-2xl leading-7">{prose(roadmap.intro)}</p>
       <ol className="mt-6 max-w-2xl border-b border-rule">
         {roadmap.phases.map((phase) => (
           <li key={phase.name} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
             <div>
-              <h3 className="font-semibold">{phase.name}</h3>
+              <h3 className="font-semibold">{prose(phase.name)}</h3>
               <p className="mt-1 flex items-center gap-2 text-sm text-muted">
                 <StatusMark status={phase.status} />
                 {phase.status}
               </p>
             </div>
-            <p className="leading-7">{phase.body}</p>
+            <p className="leading-7">{prose(phase.body)}</p>
           </li>
         ))}
       </ol>
@@ -167,6 +169,7 @@ export function BarytePage() {
       <Method />
       <Design />
       <Roadmap />
+      <NextProject after={baryte.href} />
     </Page>
   )
 }
