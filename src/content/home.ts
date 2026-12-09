@@ -34,6 +34,8 @@ export const experience = [
 ]
 
 export const education = {
+  /** Its label under Experience, so it doesn't read as a third job. */
+  heading: 'Education',
   degree: 'Bachelor’s degree',
   school: 'University of British Columbia',
   place: 'Vancouver, Canada',

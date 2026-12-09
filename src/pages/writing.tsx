@@ -44,14 +44,15 @@ function CourseSection({ course }: { course: Course }) {
       <h3 className="text-2xl font-semibold tracking-tight">{course.name}</h3>
       <p className="mt-1 text-sm text-muted">{progress(course)}</p>
       <p className="mt-4 max-w-2xl leading-7">{prose(course.mission)}</p>
-      {/* A numbered list, so a screen reader already says each article's number; the visible one is hidden from it. */}
-      <ol className="mt-8 divide-y divide-rule border-y border-rule">
+      {/* A numbered list, so a screen reader already says each article's number; the visible one is hidden from it.
+          No rule under the last article: the next section's rule follows. */}
+      <ol className="mt-8 divide-y divide-rule border-t border-rule">
         {course.articles.map((article) => (
           <li
             key={article.number}
             className={cn(
               'grid grid-cols-[1.75rem_minmax(0,1fr)] items-baseline gap-x-3 py-5 sm:grid-cols-[2.5rem_minmax(0,1fr)]',
-              article.figure && 'lg:grid-cols-[2.5rem_minmax(0,1fr)_13.5rem]',
+              article.figure && 'lg:grid-cols-[2.5rem_minmax(0,1fr)_16.5rem]',
             )}
           >
             <span aria-hidden className="text-sm text-muted tabular-nums">
@@ -59,15 +60,16 @@ function CourseSection({ course }: { course: Course }) {
             </span>
             <div>
               <h4 className="leading-7">
-                <a href={article.href} className={cn('font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink', focusRing)}>
+                <a href={article.href} className={cn('font-medium underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink', focusRing)}>
                   {prose(article.title)}
                 </a>
               </h4>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-muted">{prose(article.summary)}</p>
             </div>
-            {/* Under the summary, beside it once the column is wide enough (1024 px). */}
+            {/* Under the summary, beside it once the column is wide enough (1024 px). 240 px wide either way,
+                so a figure's smallest words (8 units) stay 12 px; beside the summary they were 192 px and 9.6 px. */}
             {article.figure && (
-              <ArticleFigure {...article.figure} className="col-start-2 mt-4 max-w-60 self-start lg:col-start-3 lg:row-start-1 lg:mt-1 lg:w-48 lg:max-w-none lg:justify-self-end" />
+              <ArticleFigure {...article.figure} className="col-start-2 mt-4 w-full max-w-60 self-start lg:col-start-3 lg:row-start-1 lg:mt-1 lg:justify-self-end" />
             )}
           </li>
         ))}

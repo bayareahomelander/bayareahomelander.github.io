@@ -102,12 +102,16 @@ function TokenMark({ token }: { token: Token }) {
   )
 }
 
-/** One bar for each target pass, as tall as the tokens it wrote; empty slots for the passes still to come. */
+/**
+ * One bar for each target pass, as tall as the tokens it wrote; empty slots for the passes still to
+ * come. 40 px tall, 10 px a token, so 7 tall bars against 21 short ones reads at a glance; 8 px wide
+ * on a phone (21 take 248 of 285 px), 12 px from 640 px (332 of 366 px).
+ */
 function Bars({ heights, fillFrom }: { heights: number[]; fillFrom?: number }) {
   return (
-    <div aria-hidden className="mt-3 flex h-6 items-end gap-1">
+    <div aria-hidden className="mt-3 flex h-10 items-end gap-1">
       {Array.from({ length: ALONE_PASSES }, (_, i) => (
-        <span key={i} className="relative h-full w-1.5 border-b border-rule sm:w-2">
+        <span key={i} className="relative h-full w-2 border-b border-rule sm:w-3">
           <span
             className="absolute inset-x-0 bottom-0 rounded-t-[2px] bg-ink transition-[height] duration-300 ease-out motion-reduce:transition-none"
             style={{
@@ -190,7 +194,7 @@ export function OnyxAnimation() {
 
   return (
     <figure className="mt-8">
-      <div ref={player.figure} className="rounded-2xl border border-rule bg-raised p-5 sm:p-7">
+      <div className="rounded-2xl border border-rule bg-raised p-5 sm:p-7">
         <div className="space-y-1 text-sm leading-6">
           <p>
             <span className="font-semibold">Prompt</span> <span className="text-muted">{animation.prompt}</span>
@@ -205,11 +209,15 @@ export function OnyxAnimation() {
           <Lane name={animation.lanes.alone} tokens={aloneTokens(view)} bars={Array(view.alone).fill(1)} fillFrom={view.fillFrom} />
         </div>
 
-        {/* Read aloud when the visitor steps through it, not while it plays by itself.
+        {/* Read aloud when the visitor steps through it, not while it plays by itself. It plays by
+            itself while this is on screen (use-step-player.ts).
             Room for the longest caption, so nothing below jumps: five lines on a phone, four from
-            640 px (where the column is narrowest beside the section names), three from 768 px. */}
-        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
-          <Caption text={frame.caption} />
+            640 px (where the column is narrowest beside the section names), three from 768 px.
+            Each new caption fades in inside it, so the live region itself stays in place. */}
+        <p ref={player.caption} aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
+          <span key={step} className="block animate-caption-in motion-reduce:animate-none">
+            <Caption text={frame.caption} />
+          </span>
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-rule pt-5">

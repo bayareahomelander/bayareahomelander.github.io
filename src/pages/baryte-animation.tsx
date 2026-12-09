@@ -90,7 +90,11 @@ function Experts({ stage, entering }: { stage: Stage; entering: boolean }) {
   return (
     <div aria-hidden className="grid grid-cols-32 gap-y-4 sm:grid-cols-64">
       {byExpert.map((tokens, e) => (
-        <div key={e} className="relative border-b border-rule" style={{ height: COLUMN }}>
+        // The border keeps the floor's 1 px under the blocks; the floor itself is the tick below.
+        <div key={e} className="relative border-b border-transparent" style={{ height: COLUMN }}>
+          {/* The expert's floor, as wide as its blocks: one tick each, so all 64 experts show before
+              any token arrives, where one unbroken line showed none. */}
+          <span className="absolute inset-x-[1.5px] -bottom-px h-px bg-muted" />
           {/* Padded: every expert's box filled to 16 rows, used or not. */}
           <span
             className={cn(
@@ -209,7 +213,7 @@ export function BaryteAnimation() {
 
   return (
     <figure className="mt-8">
-      <div ref={player.figure} className="rounded-2xl border border-rule bg-raised p-5 sm:p-7">
+      <div className="rounded-2xl border border-rule bg-raised p-5 sm:p-7">
         <p className="text-sm leading-6 text-muted">{prose(layerAnimation.setting)}</p>
 
         <div className="mt-6 space-y-6">
@@ -224,11 +228,15 @@ export function BaryteAnimation() {
           </Row>
         </div>
 
-        {/* Read aloud when the visitor steps through it, not while it plays by itself.
+        {/* Read aloud when the visitor steps through it, not while it plays by itself. It plays by
+            itself while this is on screen (use-step-player.ts).
             Room for the longest caption, so nothing below jumps: five lines on a phone, four from
-            640 px (where the column is narrowest beside the section names), three from 768 px. */}
-        <p aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
-          {prose(caption)}
+            640 px (where the column is narrowest beside the section names), three from 768 px.
+            Each new caption fades in inside it, so the live region itself stays in place. */}
+        <p ref={player.caption} aria-live={player.playing ? 'off' : 'polite'} className="mt-6 min-h-[8.75rem] leading-7 sm:min-h-[7rem] md:min-h-[5.25rem]">
+          <span key={player.step} className="block animate-caption-in motion-reduce:animate-none">
+            {prose(caption)}
+          </span>
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-rule pt-5">

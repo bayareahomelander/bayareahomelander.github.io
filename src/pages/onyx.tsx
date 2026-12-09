@@ -113,7 +113,8 @@ function Design() {
       <h3 className="font-semibold">{animation.title}</h3>
       <p className="mt-2 max-w-2xl leading-7">{prose(animation.intro)}</p>
       <OnyxAnimation />
-      <dl className="mt-12 max-w-2xl border-b border-rule">
+      {/* No rule under the last part: the next section's rule follows. */}
+      <dl className="mt-12 max-w-2xl">
         {onyx.design.map((part) => (
           <div key={part.title} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
             <dt className="font-semibold">{prose(part.title)}</dt>

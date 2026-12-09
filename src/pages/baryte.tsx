@@ -111,7 +111,8 @@ function Design() {
       <h3 className="font-semibold">{layerAnimation.title}</h3>
       <p className="mt-2 max-w-2xl leading-7">{prose(layerAnimation.intro)}</p>
       <BaryteAnimation />
-      <dl className="mt-12 max-w-2xl border-b border-rule">
+      {/* No rule under the last part: the next section's rule follows. */}
+      <dl className="mt-12 max-w-2xl">
         {baryte.design.map((part) => (
           <div key={part.title} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
             <dt className="font-semibold">{prose(part.title)}</dt>
@@ -143,7 +144,8 @@ function Roadmap() {
   return (
     <Section id="roadmap" title="Roadmap">
       <p className="max-w-2xl leading-7">{prose(roadmap.intro)}</p>
-      <ol className="mt-6 max-w-2xl border-b border-rule">
+      {/* No rule under the last phase: the next section's rule follows. */}
+      <ol className="mt-6 max-w-2xl">
         {roadmap.phases.map((phase) => (
           <li key={phase.name} className="grid gap-x-8 gap-y-1 border-t border-rule py-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
             <div>

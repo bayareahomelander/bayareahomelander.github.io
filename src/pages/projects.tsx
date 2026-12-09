@@ -8,7 +8,9 @@ import { projects, projectsPage } from '@/content/projects'
 
 export function ProjectsPage() {
   return (
-    <Page current="projects">
+    // The briefs are full width, without the section-name column (their names are their headings),
+    // so the footer's Contact is stacked to line up with them.
+    <Page current="projects" fullWidth>
       <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
         <p className="text-sm font-medium text-muted">{projects.length} projects</p>
         <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">

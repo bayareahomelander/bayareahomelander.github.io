@@ -12,11 +12,18 @@ import { focusRing, TextLink } from './text-link'
 // The frame every page shares: skip link, header, a reading column and the footer (contact, then
 // the header's links again).
 
-/** A section of a page: its name in a narrow column on the left (above, on a phone), its content on the right. */
-export function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/**
+ * A section of a page: its name in a narrow column on the left (above, on a phone), its content on the right.
+ * Beside the content, the name sits on the baseline of the content's first line, whatever its size.
+ * `stacked` keeps the name above the content at every width, on a page whose sections don't use the column.
+ */
+export function Section({ id, title, stacked, children }: { id: string; title: string; stacked?: boolean; children: ReactNode }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="grid gap-x-10 gap-y-5 border-t border-rule py-12 sm:grid-cols-[8rem_minmax(0,1fr)] sm:py-16">
-      <h2 id={`${id}-title`} className="text-sm font-semibold text-muted sm:pt-1">
+    <section
+      aria-labelledby={`${id}-title`}
+      className={cn('grid gap-x-10 gap-y-5 border-t border-rule py-12 sm:py-16', !stacked && 'sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-baseline')}
+    >
+      <h2 id={`${id}-title`} className="text-sm font-semibold text-muted">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>
@@ -24,11 +31,15 @@ export function Section({ id, title, children }: { id: string; title: string; ch
   )
 }
 
-/** The site's name, which leads home, and its pages, the current one marked: at the top of every page and again at its foot. */
+/**
+ * The site's name, which leads home, and its pages, the current one marked: at the top of every page and again at its foot.
+ * Each link's tap area is 44 px tall (its line was 24 px, or 18 px for the pages) and 8 px wider each side: padding,
+ * taken back by an equal negative margin, so nothing around it moves. It stays inside the row's 24 px of padding.
+ */
 function SiteLinks({ current, label }: { current: SiteSection; label: string }) {
   return (
     <>
-      <a href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('font-semibold', focusRing)}>
+      <a href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('-mx-2 -my-2.5 block px-2 py-2.5 font-semibold', focusRing, 'rounded-md')}>
         {person.name}
       </a>
       <nav aria-label={label}>
@@ -38,7 +49,11 @@ function SiteLinks({ current, label }: { current: SiteSection; label: string }) 
               <a
                 href={item.href}
                 aria-current={item.section === current ? 'page' : undefined}
-                className={cn('text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:underline-offset-8', focusRing)}
+                className={cn(
+                  '-mx-2 -my-3 block px-2 py-3 text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:underline-offset-8',
+                  focusRing,
+                  'rounded-md',
+                )}
               >
                 {item.label}
               </a>
@@ -84,12 +99,20 @@ function CopyEmail({ onFirstCopy }: { onFirstCopy: () => void }) {
   )
 }
 
-function Footer({ current }: { current: SiteSection }) {
+/**
+ * The footer's links under the address take 44 px tall tap areas (their line is 24 px) and 6 px more
+ * each side: padding, taken back by an equal negative margin, so nothing moves. Wrapped (under about
+ * 330 px), their rows keep 20 px apart so the areas meet without overlapping. The address itself
+ * keeps its 28 px line: padded, its focus ring would all but touch the Copy button beside it.
+ */
+const footerTap = '-mx-1.5 -my-2.5 px-1.5 py-2.5 rounded-md'
+
+function Footer({ current, fullWidth }: { current: SiteSection; fullWidth: boolean }) {
   const [toaster, setToaster] = useState(false)
   return (
     <>
       <footer>
-        <Section id="contact" title="Contact">
+        <Section id="contact" title="Contact" stacked={fullWidth}>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <p className="leading-7">
               Email{' '}
@@ -99,19 +122,19 @@ function Footer({ current }: { current: SiteSection }) {
             </p>
             <CopyEmail onFirstCopy={() => setToaster(true)} />
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-5">
             <li>
-              <TextLink href={links.github} arrow="out">
+              <TextLink href={links.github} arrow="out" className={footerTap}>
                 GitHub
               </TextLink>
             </li>
             <li>
-              <TextLink href={links.linkedin} arrow="out">
+              <TextLink href={links.linkedin} arrow="out" className={footerTap}>
                 LinkedIn
               </TextLink>
             </li>
             <li>
-              <TextLink href={links.resume} download={links.resumeFile}>
+              <TextLink href={links.resume} download={links.resumeFile} arrow="download" className={footerTap}>
                 Résumé<span className="sr-only"> (PDF)</span>
               </TextLink>
             </li>
@@ -132,8 +155,12 @@ function Footer({ current }: { current: SiteSection }) {
   )
 }
 
-/** A whole page: `current` marks where it sits in the navigation. */
-export function Page({ current, children }: { current: SiteSection; children: ReactNode }) {
+/**
+ * A whole page: `current` marks where it sits in the navigation. `fullWidth` is for a page whose
+ * content doesn't use the section-name column (the Projects page): its footer's Contact then puts
+ * its name above its text, as on a phone, so the page keeps one left edge.
+ */
+export function Page({ current, fullWidth = false, children }: { current: SiteSection; fullWidth?: boolean; children: ReactNode }) {
   // A link to a part of a page (/writing/#course-1-title) arrives before the script has drawn
   // that part, so the browser finds nothing to scroll to. Go there once the page is drawn, before
   // it is shown. The visitor then sees that part at once: the rest of a page fades in after its
@@ -156,7 +183,7 @@ export function Page({ current, children }: { current: SiteSection; children: Re
       <div className="mx-auto max-w-4xl px-6">
         <Header current={current} />
         <main id="main">{children}</main>
-        <Footer current={current} />
+        <Footer current={current} fullWidth={fullWidth} />
       </div>
     </>
   )

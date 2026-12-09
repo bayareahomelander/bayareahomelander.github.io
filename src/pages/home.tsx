@@ -72,10 +72,12 @@ function Experience() {
           </li>
         ))}
       </ol>
-      <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-semibold">
+      {/* Labelled like the home page's "Selected articles", so the degree doesn't read as a third job. */}
+      <h3 className="mt-10 text-sm font-semibold text-muted">{education.heading}</h3>
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h4 className="font-semibold">
           {education.degree}, {education.school}
-        </h3>
+        </h4>
         <p className="text-sm text-muted">{education.dates}</p>
       </div>
       <p className="text-sm text-muted">{education.place}</p>
@@ -99,9 +101,13 @@ function Writing() {
       <ul className="mt-2 divide-y divide-rule">
         {writing.featured.map((article) => (
           <li key={article.title}>
-            {/* Underlined at rest like every other link: a phone has no pointer to reveal it. */}
-            <a href={article.href} className={cn('group flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6', focusRing)}>
-              <span className="font-medium underline decoration-ink/30 underline-offset-4 group-hover:decoration-ink">{prose(article.title)}</span>
+            {/* Underlined at rest like every other link: a phone has no pointer to reveal it. The row
+                reaches 12 px past the column at each end, so its focus ring clears the text. */}
+            <a
+              href={article.href}
+              className={cn('group -mx-3 flex flex-col gap-1 px-3 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6', focusRing, 'rounded-lg')}
+            >
+              <span className="font-medium underline decoration-ink/30 underline-offset-4 transition-colors group-hover:decoration-ink">{prose(article.title)}</span>
               <span className="shrink-0 text-sm text-muted">{article.meta}</span>
             </a>
           </li>

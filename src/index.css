@@ -45,6 +45,9 @@
 
   /* The rest of a page coming in after its intro: it fades in without moving. */
   --animate-fade-in: fade-in 700ms cubic-bezier(0.2, 0, 0, 1) both;
+  /* An animation's new caption, while its drawing eases (300 ms): quick, so it is read at once.
+     Under reduced motion it is simply there. */
+  --animate-caption-in: fade-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
 
   @keyframes fade-in {
     from {

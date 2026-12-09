@@ -4,11 +4,15 @@ import { useMediaQuery } from './use-media-query'
 
 // How the site's step-through animations play, pause and step. Their controls are in
 // src/components/site/step-controls.tsx.
-// Each plays by itself once a third of it is on screen (not under reduced motion), until the
+// Each plays by itself once its caption is on screen (not under reduced motion), until the
 // visitor presses a control or it ends. It holds its step while the tab is hidden.
 
 /** How long a step stays when playing: long enough to read its caption. */
 const hold = (caption: string) => Math.max(2200, 900 + caption.split(' ').length * 180)
+
+/** How much of the caption is on screen when playing by itself starts (all of it, give or take a rounding) and pauses (under half). */
+const IN_VIEW = 0.98
+const OUT_OF_VIEW = 0.5
 
 /** Whether the page's tab is hidden: the animation holds its step until the visitor is back. */
 const onVisibility = (change: () => void) => {
@@ -64,21 +68,26 @@ export function useStepPlayer({ count, captionAt, enterMs }: { count: number; ca
     return () => clearTimeout(timer)
   })
 
-  // It plays by itself while at least a third of it is on screen, until the visitor takes over or it ends.
-  const figure = useRef<HTMLDivElement>(null)
+  // It plays by itself while its caption is on screen, until the visitor takes over or it ends: it
+  // starts once the whole caption can be read, with no delay, and pauses once less than half of it
+  // is left. Watching a third of the panel instead started it with the caption still under the
+  // fold (196 px for Onyx's at 1024 × 768).
+  const caption = useRef<HTMLParagraphElement>(null)
   const endedRef = useRef(ended)
   useEffect(() => {
     endedRef.current = ended
     if (ended) tookOver.current = true
   }, [ended])
   useEffect(() => {
-    const el = figure.current
+    const el = caption.current
     if (reduced || !el) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!tookOver.current && !endedRef.current) setPlaying(entry.isIntersecting)
+        if (tookOver.current || endedRef.current) return
+        if (entry.intersectionRatio >= IN_VIEW) setPlaying(true)
+        else if (entry.intersectionRatio < OUT_OF_VIEW) setPlaying(false)
       },
-      { threshold: 0.35 },
+      { threshold: [OUT_OF_VIEW, IN_VIEW] },
     )
     observer.observe(el)
     return () => observer.disconnect()
@@ -108,5 +117,5 @@ export function useStepPlayer({ count, captionAt, enterMs }: { count: number; ca
     setPlaying(play)
   }
 
-  return { step, entering, playing, ended, reduced, figure, take, back, next, playOrPause, jump }
+  return { step, entering, playing, ended, reduced, caption, take, back, next, playOrPause, jump }
 }

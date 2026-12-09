@@ -548,20 +548,18 @@ const percent = (p: number) => {
   return v >= 99.5 ? '>99%' : v >= 1 ? `${Math.round(v)}%` : v >= 0.1 ? `${v.toFixed(1)}%` : '<0.1%'
 }
 
-/** Article 10: the probabilities at one temperature, the favourite in `accent`. */
+/** Article 10: the probabilities at one temperature, the favourite in `accent`. The temperature itself is on the slider's row, under the figure. */
 function Temperature({ t }: { t: number }) {
   const p = atTemperature(t)
   const lead = p.indexOf(Math.max(...p))
-  const top = 24
   const row = 17
   const bar = 8
+  // The four bars, centred in the frame.
+  const top = (H - (vocabularyNames.length - 1) * row - bar) / 2
   const left = 44
   const full = 70
   return (
     <>
-      <Note x={left - 30} y={14} anchor="start">
-        T = {t.toFixed(1)}
-      </Note>
       {vocabularyNames.map((name, i) => {
         const length = Math.max(1.5, p[i] * full)
         const y = top + i * row
@@ -613,8 +611,14 @@ function TemperatureFigure({ label, className }: { label: string; className?: st
         <Temperature t={t} />
       </svg>
       {/* The kit's focus outline is its own blue, under 3:1 on the light page; this turns it to the site's `focus`. */}
-      <div className="mt-3 px-1 [&_[data-slot=slider-track]:has(:focus-visible)]:outline-focus">
+      <div className="relative mt-3 px-1 [&_[data-slot=slider-track]:has(:focus-visible)]:outline-focus">
         <RangeSlider label="Temperature" value={t} onChange={setT} min={0.1} max={2} step={0.1} size="sm" showValue={false} color={ACCENT} theme={dark ? 'dark' : 'light'} />
+        {/* The value, on the label's row at its right, as the kit's `showValue` places it; that one rounds
+            to a whole number. The slider gives screen readers its value itself, and the figure's label
+            says it too. */}
+        <span aria-hidden className="absolute top-0 right-2 text-[13px] font-medium text-muted tabular-nums">
+          {t.toFixed(1)}
+        </span>
       </div>
     </div>
   )
