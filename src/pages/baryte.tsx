@@ -7,7 +7,7 @@ import { Page, Section } from '@/components/site/layout'
 import { NextProject } from '@/components/site/next-project'
 import { prose } from '@/components/site/prose'
 import { TextLink } from '@/components/site/text-link'
-import { baryte, type Phase } from '@/content/baryte'
+import { baryte, type Phase, type ReportLink } from '@/content/baryte'
 import { layerAnimation } from '@/content/baryte-animation'
 import { cn } from '@/lib/utils'
 
@@ -39,8 +39,21 @@ function Intro() {
   )
 }
 
+/** The reports behind one part of the results, as plain links under it. */
+function Reports({ links }: { links: ReportLink[] }) {
+  return (
+    <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+      {links.map((report) => (
+        <TextLink key={report.href} href={report.href} arrow="out">
+          {report.label}
+        </TextLink>
+      ))}
+    </p>
+  )
+}
+
 function Results() {
-  const { results } = baryte
+  const { models, kernels, quantization } = baryte
   return (
     <Section id="results" title="Results">
       <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
@@ -51,24 +64,59 @@ function Results() {
           </li>
         ))}
       </ul>
-      <p className="mt-12 max-w-2xl leading-7">{prose(results.intro)}</p>
+
+      <h3 className="mt-12 font-semibold">{models.title}</h3>
+      <p className="mt-2 max-w-2xl leading-7">{prose(models.intro)}</p>
       <table className="mt-6 w-full max-w-xl text-left">
-        <caption className="sr-only">{results.caption}</caption>
+        <caption className="sr-only">{models.caption}</caption>
         <thead className="text-sm text-muted">
           <tr className="border-b border-rule">
             <th scope="col" className="py-2 pr-4 font-medium">
-              Weight matrix
+              {models.columns.model}
             </th>
             <th scope="col" className="py-2 pr-4 text-right font-medium">
-              Tokens
+              {models.columns.memory}
             </th>
             <th scope="col" className="py-2 text-right font-medium">
-              Speedup
+              {models.columns.decode}
             </th>
           </tr>
         </thead>
         <tbody className="tabular-nums">
-          {results.rows.map((row) => (
+          {models.rows.map((row) => (
+            <tr key={row.model} className="border-b border-rule">
+              <th scope="row" className="py-3 pr-4 font-normal">
+                {row.model}
+                <span className="block text-sm text-muted">{row.detail}</span>
+              </th>
+              <td className="py-3 pr-4 text-right">{row.memory}</td>
+              <td className="py-3 text-right whitespace-nowrap">{row.decode}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-6 max-w-2xl leading-7">{prose(models.after)}</p>
+      <Reports links={models.reports} />
+
+      <h3 className="mt-12 font-semibold">{kernels.title}</h3>
+      <p className="mt-2 max-w-2xl leading-7">{prose(kernels.intro)}</p>
+      <table className="mt-6 w-full max-w-xl text-left">
+        <caption className="sr-only">{kernels.caption}</caption>
+        <thead className="text-sm text-muted">
+          <tr className="border-b border-rule">
+            <th scope="col" className="py-2 pr-4 font-medium">
+              {kernels.columns.matrix}
+            </th>
+            <th scope="col" className="py-2 pr-4 text-right font-medium">
+              {kernels.columns.tokens}
+            </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              {kernels.columns.speedup}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="tabular-nums">
+          {kernels.rows.map((row) => (
             <tr key={`${row.matrix}-${row.tokens}`} className="border-b border-rule">
               <th scope="row" className="py-3 pr-4 font-normal">
                 {row.matrix}
@@ -80,14 +128,18 @@ function Results() {
           ))}
         </tbody>
       </table>
-      <p className="mt-6 max-w-2xl leading-7">{prose(results.slower)}</p>
-      <p className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-        {results.reports.map((report) => (
-          <TextLink key={report.href} href={report.href} arrow="out">
-            {report.label}
-          </TextLink>
+      <p className="mt-6 max-w-2xl leading-7">{prose(kernels.slower)}</p>
+      <p className="mt-4 max-w-2xl leading-7">{prose(kernels.turing)}</p>
+      <Reports links={kernels.reports} />
+
+      <h3 className="mt-12 font-semibold">{quantization.title}</h3>
+      <p className="mt-2 max-w-2xl leading-7">{prose(quantization.intro)}</p>
+      <ul className="mt-4 max-w-2xl list-disc space-y-3 pl-5 leading-7 marker:text-muted">
+        {quantization.findings.map((finding) => (
+          <li key={finding}>{prose(finding)}</li>
         ))}
-      </p>
+      </ul>
+      <Reports links={quantization.reports} />
     </Section>
   )
 }
