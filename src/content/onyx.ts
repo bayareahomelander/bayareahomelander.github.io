@@ -75,7 +75,7 @@ export const onyx = {
     },
     {
       title: 'Apple Silicon',
-      body: 'A separate MLX implementation with 4-bit Qwen models: 1.45× with an 8B target, 0.94× with a 1.5B one. A draft that follows the grammar lifted draft acceptance on a [0-9]{4} grammar from 75% to 100%.',
+      body: 'A separate package on MLX, with 4-bit Qwen models and the same Rust grammar engine: 1.45× with an 8B target, 0.94× with a 1.5B one. A draft that follows the grammar lifted draft acceptance on a [0-9]{4} grammar from 75% to 100%.',
     },
   ],
 }
