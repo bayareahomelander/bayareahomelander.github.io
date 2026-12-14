@@ -1,6 +1,7 @@
 // The Writing page's words, and the one list of articles the home page picks from too.
 // Drafted from Paco's Medium roadmaps; only articles they mark Published are here. Titles and
-// links are as published on Medium (checked 2026-12-06); eight of the titles differ from the roadmaps'.
+// links are as published on Medium (checked 2026-12-06, and on 2026-12-14 for Course 2's Article 2);
+// nine of the titles differ from the roadmaps'.
 
 export type Article = {
   /** Its number within its course. */
@@ -26,6 +27,7 @@ export type FigureKind =
   | 'temperature'
   | 'position-off'
   | 'loss'
+  | 'gradient'
 
 export type Course = {
   number: number
@@ -177,6 +179,17 @@ export const courses: Course[] = [
         figure: {
           kind: 'loss',
           label: 'Cross-entropy loss as −ln p: the token that came next, “mat”, at probability 0.706 costs 0.35, while “rug” at 0.257 would have cost 1.36.',
+        },
+      },
+      {
+        number: 2,
+        title: 'To Predict “Cat”, This Weight Needs to Go Down',
+        // Non-breaking spaces keep "p − y" on one line.
+        summary: 'The gradient, by nudging weights: why raising a weight on “cat” makes “cat” less likely, the p − y shortcut at the logits, and why stepping against the gradient goes downhill.',
+        href: 'https://medium.com/@pacosun/to-predict-cat-this-weight-needs-to-go-down-ee04597ad926',
+        figure: {
+          kind: 'gradient',
+          label: 'The gradient of the loss for W_U, one slope per weight, in three rows and four columns for “mat”, “rug”, “cat” and “.”. The largest, 0.69, is in row 2 of the “cat” column: raising that weight raises the loss, so it needs to go down.',
         },
       },
     ],

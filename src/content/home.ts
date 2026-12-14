@@ -43,7 +43,7 @@ export const education = {
 }
 
 // The articles and courses live in writing.ts; the home page shows the courses and three articles.
-const featured = [article(2, 1), article(1, 11), article(1, 1)]
+const featured = [article(2, 2), article(1, 11), article(1, 1)]
 
 export const writing = {
   intro: series.intro,

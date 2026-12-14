@@ -101,6 +101,14 @@ const losses = [
   { token: 'rug', p: 0.257332, loss: 1.357387 },
 ]
 
+/** Course 2, Article 2: the gradient of the loss for W_U, one slope per weight; W_U[2,2], on "cat", has the largest. */
+const gradient = [
+  [0.000466, 0.317139, -0.338847, 0.021242],
+  [0.148795, 0.187264, -0.347431, 0.011372],
+  [-0.149261, -0.504404, 0.686278, -0.032613],
+]
+const steepest = { row: 2, col: 2 }
+
 /** A small caption in the figure. */
 function Note({ x, y, anchor = 'middle', children }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; children: ReactNode }) {
   return (
@@ -430,6 +438,43 @@ function Loss() {
   )
 }
 
+function Gradient() {
+  // A table: the four tokens over their columns, W_U's rows numbered at the left, the slopes right-aligned.
+  // 35 apart: the widest slope, "−0.50", is 27 units in Plex Mono, so the box around the steepest one clears its neighbours.
+  const right = (col: number) => 46 + col * 35
+  const y = (row: number) => 39 + row * 15
+  const number = (n: number) => n.toFixed(2).replace('-', '−')
+  const box = { x: right(steepest.col) - 26, y: y(steepest.row) - 10.5, width: 30, height: 14 }
+  return (
+    <>
+      {vocabularyNames.map((name, col) => (
+        <text key={name} x={right(col)} y={20} textAnchor="end" fontSize={9} className={`${mono} ${col === steepest.col ? 'text-ink' : 'text-muted'}`}>
+          {name}
+        </text>
+      ))}
+      {gradient.map((row, r) => (
+        <g key={r}>
+          <text x={11} y={y(r)} textAnchor="middle" fontSize={8} className={`${mono} text-muted`}>
+            {r}
+          </text>
+          {row.map((slope, col) => (
+            <text key={col} x={right(col)} y={y(r)} textAnchor="end" fontSize={9} className={`${mono} text-ink`}>
+              {number(slope)}
+            </text>
+          ))}
+        </g>
+      ))}
+      <rect {...box} rx={3} strokeWidth={1.5} className="fill-none stroke-accent" />
+      <Note x={W / 2} y={88}>
+        one slope per weight of W
+        <tspan fontSize={6} dy={2}>
+          U
+        </tspan>
+      </Note>
+    </>
+  )
+}
+
 function Tokens() {
   // Each letter sits in its own 7-unit slot, so the marks under the r's line up whatever the monospace font.
   const slot = 7
@@ -591,6 +636,7 @@ const drawings: Record<Exclude<FigureKind, 'temperature'>, () => ReactNode> = {
   probabilities: Probabilities,
   'position-off': PositionOff,
   loss: Loss,
+  gradient: Gradient,
 }
 
 const panel = 'block h-auto w-full rounded-xl border border-rule bg-raised'
