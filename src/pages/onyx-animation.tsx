@@ -19,8 +19,10 @@ import { cn } from '@/lib/utils'
 const OUT = animation.output
 /** The target alone: one pass per token, and one more for the end. */
 const ALONE_PASSES = OUT.length + 1
-/** The most tokens one pass can write: three kept guesses and the target's own. */
-const MOST = 4
+/** The most tokens one pass writes in either script: its kept guesses and the target's own (none after the end). The bars are drawn to it. */
+const MOST = Math.max(
+  ...Object.values(animation.scenarios).flatMap((s) => s.rounds.map((r: Round) => r.keep + (r.draft[r.keep - 1] === END ? 0 : 1))),
+)
 
 // Timing, in ms.
 const GUESS = 220 // between the draft's guesses: it writes them one after another
@@ -104,8 +106,8 @@ function TokenMark({ token }: { token: Token }) {
 
 /**
  * One bar for each target pass, as tall as the tokens it wrote; empty slots for the passes still to
- * come. 40 px tall, 10 px a token, so 7 tall bars against 21 short ones reads at a glance; 8 px wide
- * on a phone (21 take 248 of 285 px), 12 px from 640 px (332 of 366 px).
+ * come. 40 px tall for the longest pass (8 tokens, so 5 px a token): 5 tall bars against 21 short
+ * ones reads at a glance. 8 px wide on a phone (21 take 248 of 285 px), 12 px from 640 px (332 of 366 px).
  */
 function Bars({ heights, fillFrom }: { heights: number[]; fillFrom?: number }) {
   return (
@@ -150,11 +152,16 @@ function Lane({ name, tokens, bars, fillFrom }: { name: string; tokens: Token[];
   )
 }
 
-/** A caption, with the tokens between its backticks drawn as code. */
+/**
+ * A caption, with the tokens between its backticks drawn as code. `leading-none` keeps the code from
+ * making its line taller: Plex Mono's ascent and descent differ from Plex Sans's, so at the caption's
+ * 28 px line height the code's box reached past the line, and a caption that filled its space grew
+ * by about 1 px for each line with code in it (85 or 86 px in the 84 px space at 768 px wide).
+ */
 function Caption({ text }: { text: string }) {
   return text.split('`').map((part, i) =>
     i % 2 ? (
-      <code key={i} className="rounded bg-page px-1 py-0.5 font-mono text-[0.875em] whitespace-pre">
+      <code key={i} className="rounded bg-page px-1 py-0.5 font-mono text-[0.875em] leading-none whitespace-pre">
         {part}
       </code>
     ) : (
