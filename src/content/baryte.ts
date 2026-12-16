@@ -1,6 +1,6 @@
 // Everything about Baryte, for its own page, the Projects page and the home page.
-// Sources: Baryte's PLAN.md and LOGS.md, and its reports in docs/profiling/
-// (github.com/bayareahomelander/Baryte), as of step D2.5 (commit 50e14fb, 7 December 2026).
+// Sources: Baryte's plan and commit log, and its reports in docs/profiling/
+// (github.com/bayareahomelander/Baryte), as of step D3.5 (commit 4a8f562, 15 December 2026).
 // The timings are medians from those reports. Paco edits.
 
 const repo = 'https://github.com/bayareahomelander/Baryte'
@@ -26,7 +26,7 @@ export const baryte = {
   stats: [
     { value: '30.5B', label: 'parameters, run end to end in 4 bits on one 22 GB GPU, at 71–73 tokens a second' },
     { value: '3.5×', label: 'faster than cuBLAS FP16 at one-token decode, with a hand-written 4-bit kernel' },
-    { value: '25 of 26', label: 'shapes where its 4-bit Tensor-Core GEMM beats cuBLAS FP16 on a laptop GPU' },
+    { value: '1.73×', label: 'faster than a Triton version of its mixture-of-experts layer, at the median of 126 shapes' },
   ],
 
   // The Baryte page.
@@ -35,11 +35,11 @@ export const baryte = {
   headline: [
     { value: '30.5B', label: 'parameters: Qwen3-30B-A3B, run end to end in 4 bits on one 22 GB RTX 2080 Ti, at 71–73 tokens a second' },
     { value: '3.5×', label: 'faster than cuBLAS FP16 at one-token decode, on OLMoE’s attention input matrix, with a hand-written 4-bit GEMV' },
-    { value: '25 of 26', label: 'shapes, from 8 to 512 tokens, where the 4-bit Tensor-Core GEMM beats cuBLAS FP16 on a laptop RTX 4050, and 21 of 26 on the 2080 Ti' },
+    { value: '1.73×', label: 'faster than a Triton version of its mixture-of-experts layer, at the median of 126 shapes from 1 to 256 tokens on the 2080 Ti' },
   ],
 
-  // The Results section: whole models, then the kernels on their own, then what 4 bits cost in accuracy.
-  // Each part ends with links to the reports behind it.
+  // The Results section: whole models, then one mixture-of-experts layer on its own, then the kernels
+  // on their own, then what 4 bits cost in accuracy. Each part ends with links to the reports behind it.
   models: {
     title: 'Whole models',
     intro:
@@ -51,14 +51,44 @@ export const baryte = {
       { model: 'Qwen3-30B-A3B', detail: '30.5B parameters · RTX 2080 Ti, 22 GB', memory: '16.3 GiB', decode: '71–73 tok/s' },
     ],
     after:
-      'Both agree with PyTorch running the same 4-bit weights: the same 8 greedy tokens, and logits with a cosine similarity of 0.99995 or more. These speeds come before the next phase. Each mixture-of-experts layer still waits on the CPU and launches a kernel per busy expert, the way the animation under Design shows.',
+      'Both agree with PyTorch running the same 4-bit weights: the same 8 greedy tokens, and logits with a cosine similarity of 0.99995 or more. These speeds still come from the per-expert loop, in which each mixture-of-experts layer waits on the CPU and launches a kernel per busy expert, the way the animation under Design shows. The new MoE layer below isn’t wired in yet: that comes with serving, the last phase.',
     reports: [{ label: 'End-to-end report', href: report('moe_quant_study.md') }] satisfies ReportLink[],
+  },
+
+  // One mixture-of-experts layer in four stages on the GPU (Baryte's Phase 3), timed on its own
+  // against other ways to run it (docs/profiling/moe_crossover.md). Rows go from the closest baseline
+  // to the furthest. The speedups are the report's ranges over all 126 shapes on both GPUs, against
+  // the deterministic mode.
+  moe: {
+    title: 'The MoE layer',
+    intro:
+      'Baryte now runs a mixture-of-experts layer in four stages on the GPU, with no trip to the CPU (see Design). Whole models don’t use it yet, so it was timed on its own: a layer shaped like OLMoE-1B-7B’s or Qwen3-30B-A3B’s, from 1 to 256 tokens, with routing from the audits’ real layers and from synthetic skew, 126 shapes on each GPU. It beat every baseline in the study on every shape, on both GPUs.',
+    caption: 'Speedup of Baryte’s MoE layer over the main baselines, across 126 shapes on each GPU',
+    columns: { baseline: 'Baseline', speedup: 'Speedup' },
+    rows: [
+      { baseline: 'Per-expert loop, 4-bit', detail: 'Baryte’s own, which whole models still use', speedup: '1.18–4.19×' },
+      { baseline: 'Padded, 4-bit', detail: 'Baryte’s 4-bit GEMM for each expert, padded to the busiest', speedup: '1.41–32.14×' },
+      { baseline: 'Triton, 4-bit', detail: 'grouped like Baryte’s, after its router and planner · 2080 Ti only', speedup: '1.58–2.30×' },
+      { baseline: 'Padded, FP16', detail: 'one batched cuBLAS GEMM, every expert padded to the busiest', speedup: '1.68–50.66×' },
+      { baseline: 'PyTorch, FP16', detail: 'Hugging Face’s own loop over the experts', speedup: '2.71–27.72×' },
+    ],
+    thinnest:
+      'The margins are thinnest at 256 tokens, where the per-expert loop comes within 1.18× on the laptop. Each tile holds at most 16 rows, so an expert with 256 tokens reads its weights 16 times; bigger tiles for prefill are the clearest next optimization the study found. Padding never catches up below 256 tokens, although both padded baselines are given the busiest expert’s count for free. Even with tokens spread evenly, padded FP16 would draw level only at 670–700 tokens on OLMoE and 1,250–1,700 on Qwen3, by extrapolation.',
+    deterministic:
+      'Summing each token’s eight experts with atomics flips the last bit of some outputs from run to run. Baryte’s deterministic mode sums them in a fixed order instead, so every run gives the same bits, for 0.6% more time at the median on the 2080 Ti. The speedups above are for that mode.',
+    reports: [
+      { label: 'MoE layer study', href: report('moe_crossover.md') },
+      { label: 'Router report', href: report('moe_router_topk.md') },
+      { label: 'Planner report', href: report('moe_align_plan.md') },
+      { label: 'Gate and up report', href: report('moe_gate_up_ladder.md') },
+      { label: 'Down projection report', href: report('moe_down_scatter.md') },
+    ] satisfies ReportLink[],
   },
 
   kernels: {
     title: 'The kernels',
     intro:
-      'The 4-bit kernels on their own, timed on the RTX 4050 Laptop GPU against cuBLAS in FP16. Up to four tokens use the GEMV; from five on, the Tensor-Core GEMM takes over.',
+      'The 4-bit kernels on their own, timed on the RTX 4050 Laptop GPU against cuBLAS in FP16. Up to four tokens use the GEMV; from five on, the Tensor-Core GEMM takes over. The GEMM beats cuBLAS FP16 on 25 of the 26 shapes measured, from 8 to 512 tokens.',
     caption: 'Speedup of Baryte’s 4-bit kernels over cuBLAS FP16, by weight matrix and number of tokens',
     columns: { matrix: 'Weight matrix', tokens: 'Tokens', speedup: 'Speedup' },
     rows: [
@@ -72,7 +102,7 @@ export const baryte = {
       { matrix: 'OLMoE attention input', shape: '6144 × 2048', tokens: 512, speedup: '1.05×' },
     ],
     slower:
-      'Where it loses: at 128 tokens on OLMoE’s attention input, the GEMM’s 96 tiles fill the laptop’s 20 SMs 2.4 times over, and the last, partial wave costs it the lead once the GPU heats up (0.82×, against 1.11× when cool). On small expert matrices, launch time rather than bandwidth sets the floor, at 7–12 µs. Running all the experts in one persistent kernel is the next phase’s job.',
+      'Where it loses: at 128 tokens on OLMoE’s attention input, the GEMM’s 96 tiles fill the laptop’s 20 SMs 2.4 times over, and the last, partial wave costs it the lead once the GPU heats up (0.82×, against 1.11× when cool). On small expert matrices, launch time rather than bandwidth sets the floor, at 7–12 µs. The MoE layer above avoids that floor: its persistent kernels cover every busy expert in one launch each.',
     turing:
       'On the 2080 Ti, the GEMV is 2.97× faster than cuBLAS FP16 on OLMoE’s attention input at one token, and the Turing GEMM wins on 21 of 26 shapes, by up to 2.39× on the models’ own matrices. It loses on four of the five 512-token shapes, where the work is compute-bound and Turing has less to spare for unpacking 4-bit weights, and on the smallest matrix.',
     reports: [
@@ -99,9 +129,9 @@ export const baryte = {
 
   method: [
     'Correct before fast. Every kernel and layer is checked against PyTorch or Hugging Face before it is tuned, with error bounds per token, so one large token can’t hide errors in the rest. On the two-layer test models, the C++ engine’s greedy output matches Hugging Face token for token, and whole 4-bit models are checked against PyTorch running the same weights.',
-    'Timing uses CUDA events: warm-up runs, then the median of 60, with a 64 MiB read flushing the L2 cache before each run. The shapes run in shuffled order, because the laptop GPU changes clocks as it heats up.',
-    'Every optimization is a ladder from v0 to v3, and each step is profiled in Nsight Compute: bandwidth against both the theoretical peak and what the GPU measurably sustains, warp stalls, registers and occupancy. On the remote 2080 Ti, where Nsight Compute’s counters need admin rights, the Turing steps were measured with Nsight Systems traces, the compiled SASS and before-and-after runs instead. Optimizations that didn’t pay are written up too, seven so far.',
-    'One step per commit, each with its own pass condition. At the latest step, 73 C++ tests and 1,257 Python tests pass.',
+    'Timing uses CUDA events: warm-up runs, then the median of at least 31, with a 64 MiB read flushing the L2 cache before each run. The shapes run in shuffled order, because the laptop GPU changes clocks as it heats up.',
+    'Every optimization is a ladder of versions from v0 up, and each step is profiled in Nsight Compute: bandwidth against both the theoretical peak and what the GPU measurably sustains, warp stalls, registers and occupancy. On the shared 2080 Ti, those counters need admin rights the project doesn’t have, so Turing is measured with CUDA-event timings, Nsight Systems traces and the compiled SASS instead, and never inferred from the laptop. Optimizations that didn’t pay are written up too, ten so far.',
+    'Each step has its own pass condition. At the latest step, 102 C++ tests and 1,560 Python tests pass, on both GPUs.',
     'Development runs on an RTX 4050 Laptop GPU (Ada, 6 GB). A 22 GB RTX 2080 Ti (Turing) runs the full 30B model and will run the final benchmarks. Every kernel compiles for both, and the Tensor-Core GEMM has a version tuned for each.',
   ],
 
@@ -125,13 +155,17 @@ export const baryte = {
       body: 'Marlin-style: mma.sync on the Tensor Cores, swizzled shared memory with no bank conflicts, and Split-K for small batches, with one version per GPU. On Ada, a three-stage cp.async pipeline. Turing has no cp.async and half the work per Tensor-Core instruction, so its version stages loads through registers, and for all but its largest tile, streams the weights straight into registers, skipping shared memory.',
     },
     {
+      title: 'Four stages',
+      body: 'The MoE layer’s router scores the experts, picks each token’s top 8 and counts each expert’s tokens, in one kernel. One thread block then plans the work: a queue of tiles of up to 16 rows, longest first. Two persistent kernels, four blocks per SM, work through the queue, each tile on the GEMV up to four rows and on the Tensor Cores above: the gate and up projections, with SwiGLU fused in FP32 registers, then the down projection, which weights and sums each token’s eight experts. Nothing waits on the CPU, so the layer can be captured in a CUDA graph.',
+    },
+    {
       title: 'Keys and values',
       body: 'The audits also tried 4-bit KV caches. Scaling Keys per channel beat scaling them per token in all 16 of OLMoE’s layers and all 48 of Qwen3’s, with 2.19× and 3.23× less error on average. Values did as well or better per token: better in 13 of OLMoE’s 16 layers, and level on average in Qwen3. So the KV cache will scale Keys per channel and Values per token, as KIVI does.',
     },
   ],
 
   roadmap: {
-    intro: '15 of 27 planned steps done, one commit each, as of 7 December 2026.',
+    intro: '20 of 27 planned steps done, as of 15 December 2026.',
     phases: [
       {
         name: 'Groundwork',
@@ -150,18 +184,18 @@ export const baryte = {
       },
       {
         name: 'MoE without the CPU',
-        status: 'Planned',
-        body: 'Next. Routing and tile planning on the GPU, feeding persistent grouped expert kernels, so the CPU never waits on routing and decode fits in a CUDA graph.',
+        status: 'Done',
+        body: 'A fused router, a tile planner on the GPU and persistent grouped kernels for the experts, so one MoE layer runs with no trip to the CPU and fits in a CUDA graph, and a study of it against padded, per-expert, Triton and PyTorch baselines on real and synthetic routing.',
       },
       {
         name: 'Paged, quantized KV cache',
         status: 'Planned',
-        body: 'Paged KV blocks, fused RoPE and cache writes, Split-K FlashDecoding for grouped-query attention, and 8-bit and 4-bit KV caches.',
+        body: 'Next. Paged KV blocks, fused RoPE and cache writes, Split-K FlashDecoding for grouped-query attention, and 8-bit and 4-bit KV caches.',
       },
       {
         name: 'Serving and benchmarks',
         status: 'Planned',
-        body: 'Continuous batching with chunked prefill, CUDA-graphed decode, and trace-replay benchmarks against llama.cpp, vLLM and SGLang that report where they win.',
+        body: 'The new MoE layer wired into the engine, continuous batching with chunked prefill, CUDA-graphed decode, and trace-replay benchmarks against llama.cpp, vLLM and SGLang that report where they win.',
       },
     ] satisfies Phase[],
   },

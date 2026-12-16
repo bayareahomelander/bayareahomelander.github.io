@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils'
 // The Baryte page's animation: one mixture-of-experts layer and a batch of 16 tokens. The tokens
 // are routed one by one, each to 8 of 64 experts, and the experts' buckets fill unevenly. Then it
 // compares ways to run them: padded into one big GEMM, one kernel per expert sized to its bucket
-// (Baryte today), and one persistent kernel planned on the GPU (planned).
+// (Baryte's per-expert loop, which whole models still use), and one persistent kernel working
+// through a queue the GPU plans itself (planned: Baryte's MoE layer since Phase 3).
 // How it plays, pauses and steps is shared with the Onyx page (src/lib/use-step-player.ts).
 // The words and the script are in src/content/baryte-animation.ts.
 
@@ -179,7 +180,7 @@ const launchNotes: Partial<Record<Stage, string>> = {
   padded: `1 · ${many(EXPERTS * TOKENS)} rows, ${PAIRS} real`,
   sized: `${busy} or more`,
   wait: `a wait, then ${busy} or more`,
-  planned: '1 · planned',
+  planned: '1 · no wait',
 }
 const notes = (stage: Stage) => ({
   tokens: reached(stage, 'routed') ? `${TOKENS} tokens · ${PAIRS} pairs` : `${TOKENS} tokens`,

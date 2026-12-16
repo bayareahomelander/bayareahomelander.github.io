@@ -53,7 +53,7 @@ function Reports({ links }: { links: ReportLink[] }) {
 }
 
 function Results() {
-  const { models, kernels, quantization } = baryte
+  const { models, moe, kernels, quantization } = baryte
   return (
     <Section id="results" title="Results">
       <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
@@ -97,6 +97,36 @@ function Results() {
       </table>
       <p className="mt-6 max-w-2xl leading-7">{prose(models.after)}</p>
       <Reports links={models.reports} />
+
+      <h3 className="mt-12 font-semibold">{moe.title}</h3>
+      <p className="mt-2 max-w-2xl leading-7">{prose(moe.intro)}</p>
+      <table className="mt-6 w-full max-w-xl text-left">
+        <caption className="sr-only">{moe.caption}</caption>
+        <thead className="text-sm text-muted">
+          <tr className="border-b border-rule">
+            <th scope="col" className="py-2 pr-4 font-medium">
+              {moe.columns.baseline}
+            </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              {moe.columns.speedup}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="tabular-nums">
+          {moe.rows.map((row) => (
+            <tr key={row.baseline} className="border-b border-rule">
+              <th scope="row" className="py-3 pr-4 font-normal">
+                {row.baseline}
+                <span className="block text-sm text-muted">{row.detail}</span>
+              </th>
+              <td className="py-3 text-right whitespace-nowrap">{row.speedup}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-6 max-w-2xl leading-7">{prose(moe.thinnest)}</p>
+      <p className="mt-4 max-w-2xl leading-7">{prose(moe.deterministic)}</p>
+      <Reports links={moe.reports} />
 
       <h3 className="mt-12 font-semibold">{kernels.title}</h3>
       <p className="mt-2 max-w-2xl leading-7">{prose(kernels.intro)}</p>

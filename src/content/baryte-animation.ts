@@ -65,7 +65,7 @@ export const layerAnimation = {
     },
     {
       stage: 'planned',
-      caption: 'Planned next: the GPU plans its own work. The counts become a queue of tiles, largest first, and one persistent kernel works through all of them, with no trip to the CPU.',
+      caption: 'In Baryte’s new MoE layer, the GPU plans its own work. The counts become a queue of tiles, largest first, and one persistent kernel works through all of them, with no trip to the CPU.',
     },
   ] satisfies { stage: Stage; caption: string }[],
 
@@ -80,9 +80,9 @@ export const layerAnimation = {
     options: [
       { value: 'padded', label: 'Padded' },
       { value: 'sized', label: 'Per expert' },
-      { value: 'planned', label: 'Planned' },
+      { value: 'planned', label: 'Grouped' },
     ] satisfies { value: Way; label: string }[],
   },
 
-  note: 'An illustration. The batch’s totals match the audit’s median 16-token batch in layer 6: 32 of 64 experts busy, the busiest taking 15 tokens. Which token goes to which expert is scripted, and the launch row counts launches rather than drawing time. The last step is planned work.',
+  note: 'An illustration. The batch’s totals match the audit’s median 16-token batch in layer 6: 32 of 64 experts busy, the busiest taking 15 tokens. Which token goes to which expert is scripted, and the launch row counts one projection’s launches rather than drawing time. The last step is the new MoE layer, which whole models don’t use yet.',
 }
