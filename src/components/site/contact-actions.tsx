@@ -7,12 +7,12 @@ import { links } from '@/content/site'
 import { glassPrimary, glassSecondary, useGlassRow } from './glass'
 
 // The home page's row of glass: the ways to reach Paco. At 375 px the four fit on one line
-// at 40 px (318 of 327 px).
+// at 40 px (323 of 327 px). When space runs out, keep the two icons together.
 export function ContactActions() {
   const { size, square } = useGlassRow()
   return (
     // 8 px apart: the kit's gap for a row, and the least that keeps glass buttons from melting together.
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 @max-[20.25rem]:max-w-58">
       <GlassButton asChild material="tinted" size={size} className={glassPrimary} icon={<HugeiconsIcon icon={Download04Icon} />}>
         <a href={links.resume} download={links.resumeFile}>
           Résumé<span className="sr-only"> (PDF)</span>

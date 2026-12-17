@@ -22,11 +22,11 @@ export function StepControls({
 }) {
   const { size } = useGlassRow()
   const { step, playing, ended } = player
-  // The group's own focus ring is the kit's blue, under 3:1 on light `ink` glass; a ring in the page colour is about 14:1.
-  const item = 'px-0 focus-visible:ring-page!'
+  // Match the ring to the high-contrast icons on each theme's tinted glass.
+  const item = 'px-0 focus-visible:ring-on-action!'
   return (
     <div className="flex items-center gap-4">
-      <GlassButtonGroup aria-label={labels.label} size={size} className="bg-ink text-page">
+      <GlassButtonGroup aria-label={labels.label} size={size} className="bg-action text-on-action">
         <GlassButtonGroupItem aria-label={labels.back} disabled={step === 0} onClick={player.back} className={item}>
           <HugeiconsIcon icon={ArrowLeft01Icon} />
         </GlassButtonGroupItem>

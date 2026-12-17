@@ -8,10 +8,10 @@ import { useMediaQuery } from '@/lib/use-media-query'
 // kit's ring never shows. An outline is left alone. The `focus` colour is 3:1 or more on both themes.
 const focus = 'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-focus'
 
-/** The main action: ink glass. */
-export const glassPrimary = `bg-ink text-page ${focus}`
-/** The other actions: raised glass with a hairline. */
-export const glassSecondary = `border border-rule bg-raised text-ink ${focus}`
+/** The main action uses deep green glass in light mode and mint in dark mode. */
+export const glassPrimary = `bg-action text-on-action ${focus}`
+/** Secondary glass keeps a hairline and a separate tint from the plain panels. */
+export const glassSecondary = `border border-rule bg-secondary text-ink ${focus}`
 
 /** The `accent` token as a hex: the kit's Switch and RangeSlider take a colour, not a CSS variable. */
 export const ACCENT = '#4a8a6a'

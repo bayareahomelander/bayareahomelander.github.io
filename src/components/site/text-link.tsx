@@ -18,7 +18,7 @@ export function TextLink({ arrow, className, children, ...rest }: ComponentProps
   return (
     <a
       className={cn(
-        'inline-flex items-center gap-1 font-medium underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink',
+        'inline-flex items-center gap-1 font-medium underline decoration-ink/30 underline-offset-4 transition-colors hover:text-pine hover:decoration-current',
         focusRing,
         className,
       )}

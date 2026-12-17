@@ -12,10 +12,10 @@ import { focusRing } from './text-link'
  */
 export function LinkCard({ href, name, note }: { href: string; name: string; note: string }) {
   return (
-    <a href={href} className={cn(focusRing, 'group block h-full rounded-2xl border border-rule bg-raised px-5 py-4 transition-colors hover:border-muted')}>
+    <a href={href} className={cn(focusRing, 'group block h-full rounded-2xl border border-rule bg-raised px-5 py-4 transition-colors hover:border-pine')}>
       <span className="flex items-center justify-between gap-3 font-semibold">
         {name}
-        <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink motion-reduce:transition-none" />
+        <HugeiconsIcon icon={ArrowRight02Icon} aria-hidden className="size-4 shrink-0 text-pine transition-transform motion-safe:group-hover:translate-x-0.5" />
       </span>
       <span className="mt-1 block text-sm text-pretty text-muted">{note}</span>
     </a>

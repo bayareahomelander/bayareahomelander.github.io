@@ -5,6 +5,7 @@ import { GlassButton } from '@/components/liquid-glass'
 import { glassPrimary, useGlassRow } from '@/components/site/glass'
 import { Page, Section } from '@/components/site/layout'
 import { NextProject } from '@/components/site/next-project'
+import { ProjectStats } from '@/components/site/project-stats'
 import { prose } from '@/components/site/prose'
 import { TextLink } from '@/components/site/text-link'
 import { baryte, type Phase, type ReportLink } from '@/content/baryte'
@@ -19,18 +20,16 @@ import { BaryteAnimation } from './baryte-animation'
 function Intro() {
   const { size } = useGlassRow()
   return (
-    <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
-      <p className="text-sm font-medium text-muted">Project · {baryte.status}</p>
-      <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
-        {baryte.name}
-      </h1>
-      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{prose(baryte.lead)}</p>
-      <p className="mt-5 text-sm text-muted">
+    <section data-rise aria-labelledby="intro-title" className="page-intro">
+      <p className="intro-label">Project · {baryte.status}</p>
+      <h1 id="intro-title">{baryte.name}</h1>
+      <p className="intro-lead">{prose(baryte.lead)}</p>
+      <p className="mt-4.75 text-sm text-muted">
         <span className="sr-only">Built with </span>
         {baryte.stack.join(' · ')}
       </p>
       {/* The page's one glass: the code. The reports are linked where their numbers are. */}
-      <div className="mt-9">
+      <div className="intro-actions">
         <GlassButton asChild material="tinted" size={size} className={glassPrimary} icon={<HugeiconsIcon icon={GithubIcon} />} iconPosition="start">
           <a href={baryte.code}>View code</a>
         </GlassButton>
@@ -56,14 +55,7 @@ function Results() {
   const { models, moe, kernels, quantization } = baryte
   return (
     <Section id="results" title="Results">
-      <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
-        {baryte.headline.map((stat) => (
-          <li key={stat.value}>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{prose(stat.value)}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{prose(stat.label)}</p>
-          </li>
-        ))}
-      </ul>
+      <ProjectStats stats={baryte.headline} />
 
       <h3 className="mt-12 font-semibold">{models.title}</h3>
       <p className="mt-2 max-w-2xl leading-7">{prose(models.intro)}</p>

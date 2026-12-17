@@ -13,11 +13,16 @@
   --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-page: #e7ebe3;
+  --color-page: #eef3ec;
   --color-raised: #f6f8f3;
-  --color-ink: #18201b;
-  --color-muted: #4a564f;
-  --color-rule: #c9d0c5;
+  --color-ink: #12281f;
+  --color-muted: #485e54;
+  --color-rule: #c5d5c8;
+  --color-pine: #106044;
+  --color-status: #238458;
+  --color-action: #11553e;
+  --color-on-action: #f6fff9;
+  --color-secondary: #fcfefb;
   --color-focus: #1d64c8;
   /* Marks in the Onyx animation and the Switch's track. Not for text: it is 3.4:1 or more
      on the page and the panels in both themes, enough for marks, not for words. */
@@ -58,11 +63,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-page: #121916;
+    --color-page: #0e1b18;
     --color-raised: #1d2622;
-    --color-ink: #e3e9e2;
-    --color-muted: #9ca9a1;
-    --color-rule: #2b3530;
+    --color-ink: #edf5ef;
+    --color-muted: #acbfb6;
+    --color-rule: #2c443c;
+    --color-pine: #8cdeba;
+    --color-status: #6dd7a4;
+    --color-action: #92e4bf;
+    --color-on-action: #0a281b;
+    --color-secondary: #213931;
     --color-focus: #3291ff;
   }
 }
@@ -77,16 +87,62 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Headings break into even lines; paragraphs avoid a lone word on their last line. */
-h1,
-h2,
-h3,
-h4 {
-  text-wrap: balance;
-}
-p,
-li {
-  text-wrap: pretty;
+/* The glass kit can declare its components layer before Tailwind's reset.
+   Keep page defaults with the base styles so utilities still take precedence. */
+@layer base {
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  .site-frame {
+    /* Percentages follow the available width, including when a scrollbar takes up space.
+       Keep 326px for the contact buttons before reducing the side gutters to 16px. */
+    padding-inline: clamp(1rem, 50% - 10.1875rem, 1.5rem);
+  }
+
+  .page-intro {
+    @apply pt-10 pb-8.5 sm:pt-15 sm:pb-14;
+  }
+
+  .intro-label {
+    @apply text-[0.8125rem] leading-5 font-[550] text-pretty text-pine min-[46rem]:text-sm;
+  }
+
+  .page-intro h1 {
+    @apply mt-4 leading-[1.03] font-[565] tracking-[-0.057em];
+    font-size: clamp(3.25rem, 15vw, 4.0625rem);
+  }
+
+  .intro-lead {
+    @apply mt-4 max-w-2xl text-xl leading-[1.8125rem] tracking-[-0.021em] sm:mt-4.75 sm:text-[1.5625rem] sm:leading-[2.1875rem] sm:text-balance;
+  }
+
+  .intro-actions {
+    @apply mt-6.5 sm:mt-7.5;
+  }
+
+  .item-title {
+    @apply text-[2rem] leading-[2.375rem] font-[575] tracking-[-0.04em];
+  }
+
+  @media (width >= 40rem) {
+    .page-intro h1 {
+      font-size: clamp(4rem, 10.8vw, 5.25rem);
+    }
+
+    .project-stats > li + li::before {
+      content: "";
+      position: absolute;
+      inset-block: 0.25rem;
+      left: calc(var(--stat-gap) / -2);
+      width: 1px;
+      background-color: var(--color-rule);
+    }
+  }
 }
 
 /* Selected text takes a wash of the site's one colour. */

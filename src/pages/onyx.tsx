@@ -5,6 +5,7 @@ import { GlassButton } from '@/components/liquid-glass'
 import { glassPrimary, glassSecondary, useGlassRow } from '@/components/site/glass'
 import { Page, Section } from '@/components/site/layout'
 import { NextProject } from '@/components/site/next-project'
+import { ProjectStats } from '@/components/site/project-stats'
 import { prose } from '@/components/site/prose'
 import { onyx } from '@/content/onyx'
 import { animation } from '@/content/onyx-animation'
@@ -17,18 +18,16 @@ import { OnyxAnimation } from './onyx-animation'
 function Intro() {
   const { size } = useGlassRow()
   return (
-    <section data-rise aria-labelledby="intro-title" className="pt-12 pb-16 sm:pt-20 sm:pb-20">
-      <p className="text-sm font-medium text-muted">Project</p>
-      <h1 id="intro-title" className="mt-3 text-5xl font-semibold tracking-tight sm:text-6xl">
-        {onyx.name}
-      </h1>
-      <p className="mt-5 max-w-2xl text-xl leading-8 sm:text-2xl sm:leading-9">{prose(onyx.lead)}</p>
-      <p className="mt-5 text-sm text-muted">
+    <section data-rise aria-labelledby="intro-title" className="page-intro">
+      <p className="intro-label">Project</p>
+      <h1 id="intro-title">{onyx.name}</h1>
+      <p className="intro-lead">{prose(onyx.lead)}</p>
+      <p className="mt-4.75 text-sm text-muted">
         <span className="sr-only">Built with </span>
         {onyx.stack.join(' · ')}
       </p>
       {/* The page's glass: the two places it leads to, 8 px apart. */}
-      <div className="mt-9 flex flex-wrap items-center gap-2">
+      <div className="intro-actions flex flex-wrap items-center gap-2">
         <GlassButton asChild material="tinted" size={size} className={glassPrimary} icon={<HugeiconsIcon icon={GithubIcon} />} iconPosition="start">
           <a href={onyx.code}>View code</a>
         </GlassButton>
@@ -44,14 +43,7 @@ function Results() {
   const { rows, total } = onyx.results
   return (
     <Section id="results" title="Results">
-      <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-3">
-        {onyx.headline.map((stat) => (
-          <li key={stat.value}>
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">{prose(stat.value)}</p>
-            <p className="mt-1 text-sm leading-6 text-muted">{prose(stat.label)}</p>
-          </li>
-        ))}
-      </ul>
+      <ProjectStats stats={onyx.headline} />
       <p className="mt-12 max-w-2xl leading-7">{prose(onyx.results.intro)}</p>
       <table className="mt-6 w-full max-w-xl text-left">
         <caption className="sr-only">{onyx.results.caption}</caption>

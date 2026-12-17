@@ -21,9 +21,9 @@ export function Section({ id, title, stacked, children }: { id: string; title: s
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn('grid gap-x-10 gap-y-5 border-t border-rule py-12 sm:py-16', !stacked && 'sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-baseline')}
+      className={cn('grid gap-x-10 gap-y-5 border-t border-rule pt-11 pb-8 sm:pt-12 sm:pb-10', !stacked && 'sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-baseline')}
     >
-      <h2 id={`${id}-title`} className="text-sm font-semibold text-muted">
+      <h2 id={`${id}-title`} className="text-sm font-semibold text-pine">
         {title}
       </h2>
       <div className="min-w-0">{children}</div>
@@ -31,26 +31,43 @@ export function Section({ id, title, stacked, children }: { id: string; title: s
   )
 }
 
+function Monogram() {
+  const rows = ['1110', '1001', '1110', '1000', '1000']
+  return (
+    <svg aria-hidden="true" viewBox="0 0 19 24" width="19" height="24" fill="currentColor" className="shrink-0 text-pine">
+      {rows.map((row, y) =>
+        [...row].map((cell, x) => (
+          cell === '1' && <rect key={x} x={x * 5} y={y * 5} width="4" height="4" rx="1.1" />
+        )),
+      )}
+    </svg>
+  )
+}
+
 /**
  * The site's name, which leads home, and its pages, the current one marked: at the top of every page and again at its foot.
- * Each link's tap area is 44 px tall (its line was 24 px, or 18 px for the pages) and 8 px wider each side: padding,
- * taken back by an equal negative margin, so nothing around it moves. It stays inside the row's 24 px of padding.
+ * Each link has a 44 px tap area, with negative margins to keep it aligned with the reading column.
  */
 function SiteLinks({ current, label }: { current: SiteSection; label: string }) {
   return (
     <>
-      <a href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('-mx-2 -my-2.5 block px-2 py-2.5 font-semibold', focusRing, 'rounded-md')}>
+      <a
+        href="/"
+        aria-current={current === 'home' ? 'page' : undefined}
+        className={cn('-mx-2 -my-2.5 flex min-h-11 items-center gap-2.5 px-2 text-lg leading-6 font-semibold tracking-[-0.035em]', focusRing, 'rounded-md')}
+      >
+        <Monogram />
         {person.name}
       </a>
       <nav aria-label={label}>
-        <ul className="flex gap-5 text-sm font-medium">
+        <ul className="flex gap-5 text-sm font-medium sm:gap-6.5 sm:text-[0.9375rem]">
           {nav.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
                 aria-current={item.section === current ? 'page' : undefined}
                 className={cn(
-                  '-mx-2 -my-3 block px-2 py-3 text-muted transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:underline-offset-8',
+                  '-mx-2 -my-2.5 flex min-h-11 items-center px-2 text-muted transition-colors hover:text-pine aria-[current=page]:text-pine aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8',
                   focusRing,
                   'rounded-md',
                 )}
@@ -67,7 +84,7 @@ function SiteLinks({ current, label }: { current: SiteSection; label: string }) 
 
 function Header({ current }: { current: SiteSection }) {
   return (
-    <header className="flex items-center justify-between gap-6 py-6">
+    <header className="flex items-center justify-between gap-5 border-b border-rule py-5 sm:py-6">
       <SiteLinks current={current} label="Main" />
     </header>
   )
@@ -141,7 +158,7 @@ function Footer({ current, fullWidth }: { current: SiteSection; fullWidth: boole
           </ul>
         </Section>
         {/* The header's links again, so the foot of a long page leads somewhere. */}
-        <div className="flex items-center justify-between gap-6 border-t border-rule py-6">
+        <div className="flex items-center justify-between gap-5 border-t border-rule py-5 sm:py-6">
           <SiteLinks current={current} label="Footer" />
         </div>
       </footer>
@@ -180,7 +197,7 @@ export function Page({ current, fullWidth = false, children }: { current: SiteSe
       >
         Skip to content
       </a>
-      <div className="mx-auto max-w-4xl px-6">
+      <div className="site-frame mx-auto max-w-4xl">
         <Header current={current} />
         <main id="main">{children}</main>
         <Footer current={current} fullWidth={fullWidth} />
